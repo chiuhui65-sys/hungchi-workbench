@@ -1,61 +1,1403 @@
-<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>宏其行銷工作台（登入測試）</title>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <style>
-    body { font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif; color: #17303a; background: #f3f6f6; margin: 0; }
-    .wrap { max-width: 560px; margin: 40px auto; padding: 0 16px; }
-    .box { background: #fff; border: 1px solid #d9e3e5; border-radius: 12px; padding: 20px; }
-    h2 { margin: 0 0 12px; }
-    #out { margin-top: 14px; font-weight: 700; }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <div class="box">
-      <h2>宏其行銷工作台（登入測試）</h2>
-      <p>請按下方按鈕，用您的 Google 帳號登入。</p>
-      <div id="btn"></div>
-      <p id="out"></p>
-    </div>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>宏其行銷工作台</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* Layout: 頂部識別列 → 分頁（企劃／工作追蹤／主管總覽／設定）→ 單欄工作區，表單在上、清單在下 */
+:root{
+  --bg:#f3f6f6; --surface:#ffffff; --sunk:#eef3f3; --fg:#17303a; --muted:#5a7078; --line:#d9e3e5;
+  --accent:#0f6f7e; --accent-fg:#ffffff; --accent-soft:#e1f0f1;
+  --crit:#b23b3b; --crit-soft:#fbe9e9; --warn:#985f0f; --warn-soft:#fcf0d9; --ok:#2b7046; --ok-soft:#e3f2e8; --info:#3a5a99; --info-soft:#e7edf8;
+  --display:"Noto Serif TC","Songti TC",serif; --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e181b; --surface:#152328; --sunk:#112025; --fg:#e2edef; --muted:#9bb1b7; --line:#28404a;
+  --accent:#58c0cc; --accent-fg:#0b1d21; --accent-soft:#17373d;
+  --crit:#f08b8b; --crit-soft:#3a1f22; --warn:#e7b867; --warn-soft:#372b16; --ok:#7dd29d; --ok-soft:#163225; --info:#9db7ef; --info-soft:#1c2840; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e181b; --surface:#152328; --sunk:#112025; --fg:#e2edef; --muted:#9bb1b7; --line:#28404a;
+  --accent:#58c0cc; --accent-fg:#0b1d21; --accent-soft:#17373d;
+  --crit:#f08b8b; --crit-soft:#3a1f22; --warn:#e7b867; --warn-soft:#372b16; --ok:#7dd29d; --ok-soft:#163225; --info:#9db7ef; --info-soft:#1c2840; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.65}
+.in{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{background:var(--surface);border-bottom:1px solid var(--line)}
+.top .in{padding-block:18px 0;display:flex;flex-direction:column;gap:12px}
+.idrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px}
+.eyebrow{font-size:12px;letter-spacing:.12em;color:var(--accent);font-weight:700}
+h1{font-family:var(--display);font-size:clamp(22px,4.5vw,28px);margin:2px 0 0;line-height:1.3}
+h2{font-family:var(--display);font-size:19px;margin:0 0 10px;text-wrap:balance}
+h3{font-size:15px;margin:0 0 6px}
+p{margin:0}
+.me{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.me img{width:26px;height:26px;border-radius:50%}
+.tabs{display:flex;gap:2px;overflow-x:auto}
+.tab{border:0;background:none;font:inherit;font-weight:700;color:var(--muted);padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+main.in{padding-block:20px 60px;display:flex;flex-direction:column;gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.banner{border-radius:10px;padding:12px 14px;font-size:14px}
+.banner.info{background:var(--info-soft);color:var(--info)} .banner.warn{background:var(--warn-soft);color:var(--warn)} .banner.crit{background:var(--crit-soft);color:var(--crit)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.full{grid-column:1/-1}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--fg);min-width:0}
+label.f small{font-weight:400;color:var(--muted)}
+input,select,textarea{font:inherit;font-weight:400;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:40px;min-width:0;width:100%}
+textarea{min-height:68px;resize:vertical}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;background:var(--accent);color:var(--accent-fg)}
+.btn.ghost{background:var(--accent-soft);color:var(--accent)}
+.btn.ok{background:var(--ok);color:var(--surface)} .btn.crit{background:var(--crit);color:var(--surface)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.bar label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
+.bar select,.bar input{width:auto}
+.entries{display:flex;flex-direction:column;gap:10px}
+.entry{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.etop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.etop strong{overflow-wrap:anywhere}
+.meta{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:13px}
+.kv dt{color:var(--muted)} .kv dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.p-ok{background:var(--ok-soft);color:var(--ok)} .p-warn{background:var(--warn-soft);color:var(--warn)} .p-crit{background:var(--crit-soft);color:var(--crit)} .p-info{background:var(--info-soft);color:var(--info)} .p-mute{background:var(--sunk);color:var(--muted)}
+.lgi{border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 12px;margin-top:8px;background:var(--card,#fff)}
+.lgt{display:flex;gap:10px;align-items:flex-start}.lgtime{font-weight:700;white-space:nowrap}.lgtx{white-space:pre-wrap;flex:1}
+.trkev{margin-top:6px;padding-left:10px;border-left:3px solid #c9b6e4;color:#6b4fa0;font-size:13px;white-space:pre-wrap}
+.btn.lgbtn-trk{background:#ef7d1a;border-color:#ef7d1a;color:#fff}.btn.lgbtn-kb{background:#6d4c41;border-color:#6d4c41;color:#fff}
+.printdoc table th,.printdoc table td{border:1px solid var(--line,#ccc);padding:4px 6px;text-align:left;vertical-align:top}.printdoc table{border-collapse:collapse;width:100%}
+.sub{background:var(--sunk);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.empty{background:var(--sunk);border-radius:10px;padding:20px;text-align:center;color:var(--muted);font-size:14px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums;line-height:1.25}
+.stat span{font-size:12px;color:var(--muted)}
+.note{font-size:12px;color:var(--muted)}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.pick{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.pick button{display:flex;align-items:center;gap:8px;text-align:left;font:inherit;background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--fg)}
+.pick img{width:22px;height:22px;border-radius:50%}
+.dir{background:var(--surface);border:1px solid var(--accent);border-radius:12px;overflow:hidden}
+.dir-head{background:var(--accent-soft);padding:14px 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.dir-head h2{margin:4px 0 0}
+.dir-body{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.dir-body ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:2px;font-size:14px}
+.dir-roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dir-role{border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.dir-role.me{border:2px solid var(--accent)}
+.dir-role h3{display:flex;justify-content:space-between;gap:6px}
+@media(max-width:640px){.dir-roles{grid-template-columns:1fr}}
+.ai-log{display:flex;flex-direction:column;gap:10px;max-height:460px;overflow-y:auto;padding:2px}
+.msg{border-radius:10px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;max-width:92%}
+.msg.u{align-self:flex-end;background:var(--accent);color:var(--accent-fg)}
+.msg.a{align-self:flex-start;background:var(--sunk);color:var(--fg)}
+.sugs{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.sug{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;white-space:normal}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:13px;background:var(--accent-soft);color:var(--accent);border:0;border-radius:999px;padding:5px 11px;cursor:pointer}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;z-index:20;max-width:calc(100% - 32px)}
+@media(max-width:640px){.grid,.grid3{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.lgimg{width:96px;height:96px;object-fit:cover;border-radius:6px;border:1px solid #ccc;background:#f4f4f4}.lgpick{display:inline-flex;flex-direction:column;gap:4px;align-items:flex-start;margin:4px 6px 4px 0}</style>
+
+<header class="top"><div class="in">
+  <div class="idrow">
+    <div><div class="eyebrow">宏其婦幼醫院｜資訊室 網路行銷</div><h1>行銷工作台</h1></div>
+    <div class="me" id="me">連線中…</div>
   </div>
-  <script>
-    var CLIENT_ID = '1077547292211-e06q8je8gceb6d6b3pss6jgtvk4e0gr2.apps.googleusercontent.com';
-    var API_URL = 'https://script.google.com/macros/s/AKfycbx11H3jXC_oMv1X1ai1rxDCHi0xyEF00yHLEfyRs1oiPFVZRbMmoU2dxSm4mbm4IqTmZg/exec';
-    var out = document.getElementById('out');
-    function show(t) { out.textContent = t; }
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-home" data-tab="home" aria-selected="true">首頁</button>
+    <button class="tab" role="tab" id="tab-plan" data-tab="plan" aria-selected="false">月度企劃</button>
+    <button class="tab" role="tab" id="tab-task" data-tab="task" aria-selected="false">工作追蹤</button>
+    <button class="tab" role="tab" id="tab-log" data-tab="log" aria-selected="false">工作日誌</button>
+    <button class="tab" role="tab" id="tab-activity" data-tab="activity" aria-selected="false">輪值與活動</button>
+    <button class="tab" role="tab" id="tab-duty" data-tab="duty" aria-selected="false">工作職責</button>
+    <button class="tab" role="tab" id="tab-overview" data-tab="overview" aria-selected="false">主管總覽</button>
+    <button class="tab" role="tab" id="tab-setup" data-tab="setup" aria-selected="false">設定與說明</button>
+  </nav>
+</div></header>
 
-    // 以 text/plain 送出 JSON，避免瀏覽器的 CORS 預檢（Apps Script 不處理 OPTIONS）
-    function api(action, idToken, extra) {
-      return fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(Object.assign({ action: action, idToken: idToken }, extra || {}))
-      }).then(function (r) { return r.json(); });
+<main class="in">
+  <div id="banner"></div>
+  <div id="dutybar"></div>
+  <section id="pane-home" class="stack"></section>
+  <section id="pane-plan" class="stack" hidden></section>
+  <section id="pane-task" class="stack" hidden></section>
+  <section id="pane-log" class="stack" hidden></section>
+  <section id="pane-activity" class="stack" hidden></section>
+  <section id="pane-duty" class="stack" hidden></section>
+  <section id="pane-overview" class="stack" hidden></section>
+  <section id="pane-setup" class="stack" hidden></section>
+</main>
+<div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+/* ===== 宏其行銷工作台（Google 版）：登入畫面 + 資料庫轉接層 =====
+ * 提供與原 Claude 版相同的 window.claude.use('db'|'user'|'downloads'|…) 介面，
+ * 資料實際存在 Google 試算表，經 Apps Script 後端讀寫（見 v3_後端_Code.gs）。 */
+(function () {
+  var API_URL = 'https://script.google.com/macros/s/AKfycbx11H3jXC_oMv1X1ai1rxDCHi0xyEF00yHLEfyRs1oiPFVZRbMmoU2dxSm4mbm4IqTmZg/exec';
+  var CLIENT_ID = '1077547292211-e06q8je8gceb6d6b3pss6jgtvk4e0gr2.apps.googleusercontent.com';
+  var LS = 'hch-session';
+  var POLL_MS = 7000;
+
+  var session = '';
+  try { session = localStorage.getItem(LS) || ''; } catch (e) {}
+  var meInfo = null, names = {};
+  var store = new Map(), vers = new Map(), verN = 0, since = 0;
+  var listeners = new Set();
+  var readyRes; var ready = new Promise(function (r) { readyRes = r; });
+
+  /* ---------- 通訊 ---------- */
+  function post(body) {
+    return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); });
+  }
+  function authFail(msg) { return /登入|過期|無效|登記|停用/.test(msg || ''); }
+  function mkErr(msg) {
+    var e = new Error(msg || '儲存失敗');
+    if (/沒有權限/.test(msg || '')) e.code = 'invalid_argument';
+    return e;
+  }
+
+  /* ---------- 本機資料快取 ---------- */
+  function bump(path) { vers.set(path, ++verN); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function putDoc(path, data) {
+    var js = JSON.stringify(data);
+    if (store.has(path) && JSON.stringify(store.get(path)) === js) return false;
+    store.set(path, clone(data)); bump(path); return true;
+  }
+  function delDoc(path) { if (!store.has(path)) return false; store.delete(path); bump(path); return true; }
+
+  function applyPull(res) {
+    var changed = false;
+    (res.docs || []).forEach(function (d) { changed = (d.del ? delDoc(d.path) : putDoc(d.path, d.data)) || changed; });
+    if (res.now > since) since = res.now;
+    changed = putDoc('config/roles', res.roles || {}) || changed;
+    names = res.names || {};
+    meInfo = res.me;
+    if (res.people) { window.__people = res.people; if (window.onPeople) window.onPeople(res.people); }
+    if (changed) emit();
+  }
+
+  var pulling = false;
+  function pull() {
+    if (pulling) return Promise.resolve();
+    pulling = true;
+    return post({ action: 'pull', session: session, since: since }).then(function (res) {
+      if (!res.ok) { if (authFail(res.error)) { logout(true); } return; }
+      applyPull(res);
+    }).catch(function () {}).then(function () { pulling = false; });
+  }
+
+  /* ---------- 快照訂閱 ---------- */
+  function mkDoc(path, data) {
+    return { id: path.slice(path.lastIndexOf('/') + 1), ref: { path: path }, exists: true, data: function () { return clone(data); } };
+  }
+  function colEntries(col) {
+    var pre = col + '/', out = [];
+    store.forEach(function (d, p) { if (p.indexOf(pre) === 0 && p.indexOf('/', pre.length) < 0) out.push(p); });
+    return out.sort();
+  }
+  function snapFor(l) {
+    if (l.kind === 'doc') {
+      var has = store.has(l.path);
+      return { exists: has, id: l.path.slice(l.path.lastIndexOf('/') + 1), metadata: { fromCache: false }, data: function () { return has ? clone(store.get(l.path)) : undefined; } };
     }
+    var docs = colEntries(l.path).map(function (p) { return mkDoc(p, store.get(p)); });
+    return { docs: docs, size: docs.length, empty: !docs.length, metadata: { fromCache: false }, forEach: function (f) { docs.forEach(f); } };
+  }
+  function sigFor(l) {
+    if (l.kind === 'doc') return store.has(l.path) ? String(vers.get(l.path)) : 'x';
+    return colEntries(l.path).map(function (p) { return p + ':' + vers.get(p); }).join('|');
+  }
+  function emit() {
+    listeners.forEach(function (l) {
+      var s = sigFor(l);
+      if (s !== l.sig) { l.sig = s; try { l.cb(snapFor(l)); } catch (e) { console.error(e); } }
+    });
+  }
+  function subscribe(kind, path, cb) {
+    var l = { kind: kind, path: path, cb: cb, sig: null };
+    listeners.add(l);
+    setTimeout(function () { if (listeners.has(l)) { l.sig = sigFor(l); try { cb(snapFor(l)); } catch (e) { console.error(e); } } }, 0);
+    return function () { listeners.delete(l); };
+  }
 
-    function onCredential(res) {
-      show('驗證中…');
-      api('whoami', res.credential).then(function (d) {
-        if (!d.ok) { show('失敗：' + d.error); return; }
-        var u = d.user;
-        if (u.role === '已停用') show('此帳號（' + u.email + '）已停用，請洽主管。');
-        else if (u.role === '未登記') show('已登入：' + u.email + '，但還沒在「人員」工作表登記。');
-        else show('登入成功：' + u.name + '（' + u.key + '｜' + u.role + '）');
-      }).catch(function (e) { show('連線失敗：' + e.message); });
+  /* ---------- 寫入（先更新畫面，再送後端；失敗就還原） ---------- */
+  var queue = Promise.resolve();
+  function rid() { var s = ''; var c = 'abcdefghijklmnopqrstuvwxyz0123456789'; for (var i = 0; i < 20; i++) s += c[Math.floor(Math.random() * c.length)]; return s; }
+  function write(ops) {
+    var run = function () {
+      var backup = ops.map(function (o) { return [o.path, store.has(o.path), store.has(o.path) ? clone(store.get(o.path)) : null]; });
+      ops.forEach(function (o) {
+        if (o.op === 'delete') delDoc(o.path);
+        else if (o.op === 'update') putDoc(o.path, Object.assign(store.has(o.path) ? clone(store.get(o.path)) : {}, clone(o.data)));
+        else putDoc(o.path, o.data);
+      });
+      emit();
+      return post({ action: 'write', session: session, ops: ops }).then(function (res) {
+        if (!res.ok) throw mkErr(res.error);
+        return pull();
+      }).catch(function (e) {
+        backup.forEach(function (b) { if (b[1]) putDoc(b[0], b[2]); else delDoc(b[0]); });
+        emit();
+        if (!(e instanceof Error)) e = mkErr(String(e));
+        if (!e.code && authFail(e.message)) logout(true);
+        throw e;
+      });
+    };
+    queue = queue.then(run, run);
+    return queue;
+  }
+  function docRef(path) {
+    return {
+      path: path, id: path.slice(path.lastIndexOf('/') + 1),
+      onSnapshot: function (cb) { return subscribe('doc', path, cb); },
+      set: function (data) { return write([{ op: 'set', path: path, data: clone(data) }]); },
+      update: function (data) { return write([{ op: 'update', path: path, data: clone(data) }]); },
+      delete: function () { return write([{ op: 'delete', path: path }]); }
+    };
+  }
+  function colRef(path) {
+    return {
+      path: path,
+      onSnapshot: function (cb) { return subscribe('col', path, cb); },
+      add: function (data) { var id = rid(); return docRef(path + '/' + id).set(data).then(function () { return { id: id }; }); },
+      doc: function (id) { return docRef(path + '/' + id); }
+    };
+  }
+  var db = { collection: colRef, doc: docRef };
+
+  var user = {
+    me: function () { var k = meInfo.key; return Promise.resolve({ id: meInfo.isOwner ? 'OWN' : k, name: meInfo.name || '', isOwner: !!meInfo.isOwner, avatarUrl: '' }); },
+    search: function () { return Promise.resolve([]); },
+    profiles: function (ids) { var o = {}; (ids || []).forEach(function (id) { o[id] = { name: names[id] || '' }; }); return Promise.resolve(o); }
+  };
+  var dl = {
+    save: function (o) {
+      var blob = new Blob([o.data], { type: 'text/html;charset=utf-8' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = o.filename;
+      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      return Promise.resolve();
     }
+  };
 
-    (function init(tries) {
+  window.hchPeopleSave = function (rec) {
+    return post(Object.assign({ action: 'peopleSave', session: session }, rec)).then(function (res) {
+      if (!res.ok) throw mkErr(res.error);
+      window.__people = res.people; if (window.onPeople) window.onPeople(res.people);
+      return pull();
+    });
+  };
+  window.hchImport = function (items) {
+    return post({ action: 'import', session: session, items: items }).then(function (res) {
+      if (!res.ok) throw mkErr(res.error);
+      since = 0; return pull().then(function () { return res.imported; });
+    });
+  };
+
+  window.claude = {
+    use: function (name) {
+      return ready.then(function () {
+        if (name === 'db') return db;
+        if (name === 'user') return user;
+        if (name === 'downloads') return dl;
+        return null; // sample（問宏編）、assets（附圖）：Google 版暫不提供
+      });
+    }
+  };
+
+  /* ---------- 登入畫面 ---------- */
+  var gate = document.createElement('div');
+  gate.id = 'hch-gate';
+  gate.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#f3f6f6;display:flex;align-items:center;justify-content:center;padding:16px;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:#17303a';
+  gate.innerHTML = '<div style="background:#fff;border:1px solid #d9e3e5;border-radius:12px;padding:24px;max-width:420px;width:100%">' +
+    '<h2 style="margin:0 0 8px">宏其行銷工作台</h2><p style="margin:0 0 14px;color:#5a7078">請用您的 Google 帳號登入。</p>' +
+    '<div id="hch-btn" style="min-height:44px"></div><p id="hch-msg" style="margin:14px 0 0;font-weight:700;line-height:1.6"></p></div>';
+  document.body.appendChild(gate);
+  var msg = function (t) { document.getElementById('hch-msg').textContent = t; };
+
+  var outBtn = document.createElement('button');
+  outBtn.textContent = '登出';
+  outBtn.style.cssText = 'position:fixed;right:10px;bottom:10px;z-index:9000;font-size:12px;padding:4px 10px;border:1px solid #d9e3e5;border-radius:6px;background:#fff;color:#5a7078;cursor:pointer;opacity:.8';
+  outBtn.onclick = function () { logout(false); };
+  outBtn.hidden = true;
+  document.body.appendChild(outBtn);
+
+  function logout(expired) {
+    try { localStorage.removeItem(LS); } catch (e) {}
+    try { if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); } catch (e) {}
+    if (expired) alert('登入已失效，請重新登入。');
+    location.reload();
+  }
+
+  function enter() { gate.hidden = true; gate.style.display = 'none'; outBtn.hidden = false; readyRes(); setInterval(function () { if (!document.hidden) pull(); }, POLL_MS); document.addEventListener('visibilitychange', function () { if (!document.hidden) pull(); }); }
+
+  function showLogin() {
+    gate.hidden = false; gate.style.display = 'flex';
+    (function init(n) {
       if (!(window.google && google.accounts && google.accounts.id)) {
-        if (tries > 50) { show('Google 登入元件載入失敗，請重新整理。'); return; }
-        return setTimeout(function () { init(tries + 1); }, 200);
+        if (n > 75) { msg('Google 登入元件載入失敗，請重新整理。'); return; }
+        return setTimeout(function () { init(n + 1); }, 200);
       }
-      google.accounts.id.initialize({ client_id: CLIENT_ID, callback: onCredential });
-      google.accounts.id.renderButton(document.getElementById('btn'), { theme: 'outline', size: 'large', locale: 'zh-TW' });
+      google.accounts.id.initialize({ client_id: CLIENT_ID, callback: onCred });
+      google.accounts.id.renderButton(document.getElementById('hch-btn'), { theme: 'outline', size: 'large', locale: 'zh-TW' });
     })(0);
-  </script>
-</body>
-</html>
+  }
+
+  function onCred(res) {
+    msg('驗證中…');
+    post({ action: 'login', idToken: res.credential }).then(function (r) {
+      if (!r.ok) { msg('失敗：' + r.error); return; }
+      var u = r.user;
+      if (u.role === '已停用') { msg('這個帳號（' + u.email + '）已停用，請洽主管。'); return; }
+      if (u.role === '未登記') { msg('這個帳號（' + u.email + '）還沒有加入工作台，請洽主管把它填進「人員管理」。'); return; }
+      session = r.session; try { localStorage.setItem(LS, session); } catch (e) {}
+      start();
+    }).catch(function (e) { msg('連線失敗：' + e.message); });
+  }
+
+  function start() {
+    msg('載入資料中…');
+    post({ action: 'pull', session: session, since: 0 }).then(function (res) {
+      if (!res.ok) {
+        if (authFail(res.error)) { try { localStorage.removeItem(LS); } catch (e) {} session = ''; showLogin(); msg(res.error); return; }
+        msg('失敗：' + res.error); return;
+      }
+      applyPull(res); enter();
+    }).catch(function (e) { msg('連線失敗，請檢查網路後重新整理。（' + e.message + '）'); });
+  }
+
+  if (session) { gate.querySelector('p').textContent = '登入中…'; start(); } else showLogin();
+})();
+
+</script>
+<script>
+(function(){
+'use strict';
+const ROLES={
+  A:{label:'A 小編',person:'懿庭',domain:'產科',core:['宏其婦幼醫院 FB'],channels:['宏其婦幼醫院 FB','宏其官網／SEO／AEO','手術善其事','醫師演講整理','張紅淇醫師 FB（節慶賀卡）','其他（產科）']},
+  B:{label:'B 小編',person:'',domain:'婦科',core:['宏其婦幼醫院 IG','宏其海扶刀 FB'],doctors:['郭信宏院長 FB','麥迪森醫師 FB','麥迪森醫師 IG','吳加仁醫師 FB'],channels:['宏其婦幼醫院 IG','宏其海扶刀 FB','郭信宏院長 FB','麥迪森醫師 FB','麥迪森醫師 IG','吳加仁醫師 FB','其他（婦科）']},
+  C:{label:'C 小編',person:'',domain:'不孕症',core:['宏其婦幼醫院 Threads','宏其生殖醫學中心 FB'],doctors:['唐雲龍副院長 FB','吳知遠醫師 FB','吳知遠醫師 IG','吳知遠醫師 Threads','楊識弘醫師 FB'],channels:['宏其婦幼醫院 Threads','宏其生殖醫學中心 FB','唐雲龍副院長 FB','吳知遠醫師 FB','吳知遠醫師 IG','吳知遠醫師 Threads','楊識弘醫師 FB','其他（不孕症）']}
+};
+const KEYS=['A','B','C'];const BASE_KEYS=['A','B','C'];
+const GEN_URL='https://claude.ai/artifact/KucH7YkE5yFxmEZxTPguRh';
+const HIDE_VC=true; /* 2026-12-05 主管：院內影片交付、客訴轉交先暫停顯示（資料保留，改 false 即恢復） */
+const CHTYPES=['核心','醫師','其他'];
+const mapOf=arr=>Object.fromEntries(KEYS.map(k=>[k,arr?[]:{}]));
+function ensureMaps(){['plans','changes','swaps','complaints','meetSwaps'].forEach(n=>KEYS.forEach(k=>{if(!Array.isArray(S[n][k]))S[n][k]=[]}));['progress','months','videos'].forEach(n=>KEYS.forEach(k=>{if(!S[n][k]||typeof S[n][k]!=='object')S[n][k]={}}))}
+function teamList(){const t=S.team;let list=t&&Array.isArray(t.members)?t.members.filter(m=>m&&typeof m.key==='string'&&/^[A-Z]$/.test(m.key)):[];BASE_KEYS.slice().reverse().forEach(k=>{if(!list.some(m=>m.key===k))list.unshift({key:k})});const seen=new Set();return list.filter(m=>!seen.has(m.key)&&seen.add(m.key))}
+function applyTeam(){const list=teamList();list.forEach(m=>{const k=m.key;if(!ROLES[k])ROLES[k]={label:k+' 小編',person:'',domain:'',core:[],doctors:[],channels:[]};const R=ROLES[k];if(R._d===undefined)R._d=R.domain||'';R.domain=typeof m.domain==='string'&&m.domain.trim()?m.domain.trim():R._d;R.job=typeof m.job==='string'?m.job:''});
+  KEYS.length=0;KEYS.push(...list.map(m=>m.key));ensureMaps();applyNames();applyRoles()}
+function applyNames(){const r=S.namesRaw||{};S.staffNames={};KEYS.forEach(k=>{if(typeof r[k]==='string'&&r[k].trim())S.staffNames[k]=r[k].trim()})}
+function applyRoles(){const r=S.rolesRaw||{};S.roles={};KEYS.forEach(k=>{if(typeof r[k]==='string')S.roles[k]=r[k]});
+  S.myRoles=S.myId?KEYS.filter(k=>S.roles[k]===S.myId):[];
+  if(!S.myRoles.includes(S.myRole)){let saved=null;try{saved=localStorage.getItem('hch-me')}catch(e){}S.myRole=S.myRoles.includes(saved)?saved:(S.myRoles[0]||null)}
+  const key=KEYS.map(k=>k+':'+(S.roles[k]||'')).join('|');if(key!==rolesKey&&S.db){rolesKey=key;subStaff();refreshNames()}}
+function defaultCh(role){const R=ROLES[role];return R.channels.map(n=>({name:n,type:R.core.includes(n)?'核心':(R.doctors||[]).includes(n)?'醫師':'其他'}))}
+function chOf(role){const c=S.channels&&S.channels[role];if(Array.isArray(c))return c.filter(x=>x&&typeof x.name==='string'&&x.name.trim()).map(x=>({name:x.name.trim(),type:CHTYPES.includes(x.type)?x.type:'其他'}));return defaultCh(role)}
+const FORMATS=['圖文','輪播圖卡','Reels／短影音','長影音','Threads 短文','限時動態','官網文章／SEO','其他'];
+const TTYPES=['月度計畫','臨時交辦','醫師需求','單位需求','活動輪值','其他'];
+const PRIOS=['緊急','一般','低'];
+const PSTATUS=['未開始','進行中','待審稿','已完成','卡關','暫停'];
+
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const nextMonth=()=>{const d=new Date();const n=new Date(d.getFullYear(),d.getMonth()+1,1);return n.getFullYear()+'-'+pad(n.getMonth()+1)};
+const dlOverride=m=>{const d=S.directions&&S.directions[m];return d&&typeof d.deadline==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d.deadline)?d.deadline:''};
+const deadlineOf=m=>{const o=dlOverride(m);if(o)return o;const [y,mm]=m.split('-').map(Number);return ymd(new Date(y,mm-2,20))};
+const localDay=iso=>iso?ymd(new Date(iso)):'';
+const fmtTime=iso=>{if(!iso)return '';const d=new Date(iso);return ymd(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clip=(v,n)=>String(v==null?'':v).trim().slice(0,n);
+const opts=(list,sel)=>list.map(v=>`<option${v===sel?' selected':''}>${esc(v)}</option>`).join('');
+const $=id=>document.getElementById(id);
+
+const S={db:null,user:null,myId:null,me:null,isOwner:false,ready:false,stale:false,offline:false,
+  roles:{},names:{},staffNames:{},logsBy:{},lcom:{},logDate:ymd(new Date()),logDraft:null,logMode:'mine',logEdit:null,trkOpen:null,trkFilter:'追蹤中',trkWho:'',kbQ:'',prWho:'',prFrom:'',prTo:'',dl:null,giftBuys:[],giftsBy:{},rotDateFor:null,tracksBy:{},tevBy:{},leavesBy:{},rootTracks:[],rootTev:[],rootLeaves:[],logView:ymd(new Date()),meetCfg:null,meetTimesBy:{},meetSwaps:{A:[],B:[],C:[]},mdec:{},meetReqFor:null,team:null,rolesRaw:null,namesRaw:null,delMember:null,replyCfg:null,complaints:{A:[],B:[],C:[]},cstatus:{},rotCfg:null,rotations:[],swaps:{A:[],B:[],C:[]},sdec:{},rotSwapFor:null,rotReqFor:null,rotCancel:null,duties:null,dutyEdit:null,dutyDraft:null,dutyDelConfirm:false,activities:[],changes:{A:[],B:[],C:[]},cdec:{},actEdit:null,reqFor:null,confirmCancel:null,channels:null,sample:null,ai:{turns:[],busy:false,ctl:null,stream:'',err:'',off:false},directions:{},myRole:null,myRoles:[],videos:{A:{},B:{},C:{}},vmonth:ymd(new Date()).slice(0,7),plans:{A:[],B:[],C:[]},progress:{A:{},B:{},C:{}},months:{A:{},B:{},C:{}},
+  tasks:[],reviews:{},tab:'home',month:nextMonth(),viewRole:'PENDING',editPlan:null,confirmDel:null,taskFilter:'open',busy:false};
+let staffUnsubs=[];let rolesKey='';
+
+function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{el.hidden=true},3800)}
+async function guard(fn,okMsg){if(S.preview){toast('預覽模式只供檢視，不會存檔');return}if(S.busy)return;S.busy=true;try{await fn();if(okMsg)toast(okMsg)}catch(e){toast(e&&e.code==='invalid_argument'?'沒有權限寫入這筆資料，或欄位格式不符':'儲存失敗：'+((e&&e.message)||'請稍後再試'))}finally{S.busy=false;render()}}
+
+/* ---------- 衍生狀態 ---------- */
+function planStatus(role,p){const r=S.reviews[S.roles[role]+'__'+p.id];if(!r)return{t:'待審核',c:'p-info'};if(r.planUpdatedAt!==p.updatedAt)return{t:'已修改，待重審',c:'p-warn',r};return r.decision==='核定'?{t:'已核定',c:'p-ok',r}:{t:'退修',c:'p-crit',r}}
+function taskDue(t){return t.dueApproved||t.dueOriginal}
+function taskState(t){const pr=S.progress[t.owner][t.id]||{};const st=pr.status||'未開始';const due=taskDue(t);
+  let flag=null;if(st==='已完成'){flag=(pr.doneDate&&pr.doneDate<=due)?'準時':'逾期完成'}else if(st!=='暫停'&&due<today())flag='逾期';
+  return{pr,st,due,flag}}
+function monthWeeks(m){const [y,mm]=m.split('-').map(Number);const first=new Date(y,mm-1,1),last=new Date(y,mm,0);const res=[];
+  let d=new Date(first);d.setDate(d.getDate()-((d.getDay()+6)%7));
+  while(d<=last){const ws=new Date(d),we=new Date(d);we.setDate(we.getDate()+6);const s0=ws<first?first:ws,e0=we>last?last:we;const days=Math.round((e0-s0)/864e5)+1;
+    if(days>=4)res.push({start:ymd(s0),end:ymd(e0),label:(s0.getMonth()+1)+'/'+s0.getDate()+'–'+(e0.getMonth()+1)+'/'+e0.getDate()});d.setDate(d.getDate()+7)}
+  return res}
+function roleStats(role,month){
+  const plans=S.plans[role].filter(p=>p.month===month);
+  const sub=S.months[role][month];const dl=deadlineOf(month);
+  const subDay=sub&&localDay(sub.firstSubmittedAt);
+  let submit={t:'未提交',c:'p-crit'};if(subDay)submit=subDay<=dl?{t:'準時提交 '+subDay,c:'p-ok'}:{t:'逾期提交 '+subDay,c:'p-warn'};else if(today()<=dl)submit={t:'尚未提交（期限 '+dl+'）',c:'p-mute'};
+  const st=plans.map(p=>planStatus(role,p).t);
+  const tasks=S.tasks.filter(t=>t.owner===role).map(taskState);
+  const done=tasks.filter(x=>x.st==='已完成').length,onTime=tasks.filter(x=>x.flag==='準時').length,overdue=tasks.filter(x=>x.flag==='逾期').length,lateDone=tasks.filter(x=>x.flag==='逾期完成').length;
+  const denom=onTime+lateDone+overdue;
+  const wk=monthWeeks(month);
+  const core=chOf(role).filter(c=>c.type==='核心').map(c=>c.name).map(ch=>{const ps=plans.filter(p=>p.channel===ch);const per=wk.map(w=>ps.filter(p=>p.date>=w.start&&p.date<=w.end).length);return{ch,n:ps.length,per,okWeeks:per.filter(n=>n>=2).length,weeks:wk}});
+  const docs=chOf(role).filter(c=>c.type==='醫師').map(c=>c.name).map(ch=>({ch,n:plans.filter(p=>p.channel===ch).length}));
+  return{docs,plans:plans.length,approved:st.filter(x=>x==='已核定').length,returned:st.filter(x=>x==='退修').length,pending:st.filter(x=>x==='待審核'||x==='已修改，待重審').length,submit,tasks:tasks.length,done,overdue,rate:denom?Math.round(onTime/denom*100)+'%':'—',core}}
+
+/* ---------- 寫入 ---------- */
+function hist(prev,entry){const h=Array.isArray(prev)?prev.slice(-29):[];h.push(entry);return h}
+function readPlanForm(){const g=id=>$(id).value;
+  const p={month:clip(g('p-month'),7),channel:clip(g('p-channel'),60),date:clip(g('p-date'),10),format:clip(g('p-format'),30),title:clip(g('p-title'),120),audience:clip(g('p-aud'),300),goal:clip(g('p-goal'),500),idea:clip(g('p-idea'),1500),expected:clip(g('p-exp'),300),reviewer:clip(g('p-rev'),80),reason:clip(g('p-reason'),500)};
+  if(!/^\d{4}-\d{2}$/.test(p.month)||!/^\d{4}-\d{2}-\d{2}$/.test(p.date)||p.date.slice(0,7)!==p.month)throw{message:'發布日期要落在企劃月份內'};
+  for(const [k,n] of [['title','主題'],['audience','目標受眾'],['goal','企劃目的'],['reason','選題理由']])if(!p[k])throw{message:'請填寫「'+n+'」'};
+  return p}
+async function savePlan(){let p;try{p=readPlanForm()}catch(e){toast(e.message);return}
+  await guard(async()=>{const col=S.db.collection('staff/'+S.myId+'/plans');const now=new Date().toISOString();
+    if(S.editPlan){const old=S.plans[S.myRole].find(x=>x.id===S.editPlan);if(!old)throw{message:'找不到這筆企劃'};await col.doc(S.editPlan).set({...p,role:S.myRole,createdAt:old.createdAt||now,updatedAt:now})}
+    else await col.add({...p,role:S.myRole,createdAt:now,updatedAt:now});
+    S.editPlan=null;S.month=p.month;clearDirty(/^p-/);clearPlanForm()},'企劃已儲存')}
+function clearPlanForm(){['p-title','p-aud','p-goal','p-idea','p-exp','p-rev','p-reason'].forEach(id=>{const el=$(id);if(el)el.value=''})}
+async function submitMonth(){const m=S.month;const n=S.plans[S.myRole].filter(p=>p.month===m).length;if(!n){toast('這個月份還沒有企劃，先新增再提交');return}
+  await guard(async()=>{const ref=S.db.doc('staff/'+S.myId+'/months/'+S.myRole+'_'+m);const prev=S.months[S.myRole][m]||{};const now=new Date().toISOString();
+    await ref.set({role:S.myRole,month:m,firstSubmittedAt:prev.firstSubmittedAt||now,lastSubmittedAt:now,count:n})},m+' 企劃已提交，等待主管審核')}
+async function review(role,pid,decision){const p=S.plans[role].find(x=>x.id===pid);if(!p)return;const c=$('rv-'+role+'-'+pid);const comment=clip(c?c.value:'',500);
+  if(decision==='退修'&&!comment){toast('退修請寫下要修改的地方');return}
+  await guard(async()=>{await S.db.doc('reviews/'+S.roles[role]+'__'+pid).set({decision,comment,at:new Date().toISOString(),planUpdatedAt:p.updatedAt});dirty.delete('rv-'+role+'-'+pid)},decision==='核定'?'已核定':'已退修')}
+async function createTask(){const g=id=>$(id).value;const t={owner:g('t-owner'),type:g('t-type'),prio:g('t-prio'),title:clip(g('t-title'),120),source:clip(g('t-src'),80),dueOriginal:clip(g('t-due'),10),notes:clip(g('t-notes'),1200)};
+  if(!KEYS.includes(t.owner)||!t.title||!/^\d{4}-\d{2}-\d{2}$/.test(t.dueOriginal)){toast('請填寫工作名稱與期限');return}
+  await guard(async()=>{const now=new Date().toISOString();await S.db.collection('tasks').add({...t,dueApproved:'',extensionReason:'',createdAt:now,history:[{at:now,what:'主管指派，原定期限 '+t.dueOriginal}]});clearDirty(/^t-/);['t-title','t-src','t-notes'].forEach(id=>$(id).value='')},'已指派給 '+ROLES[t.owner].label)}
+async function approveExt(tid){const t=S.tasks.find(x=>x.id===tid);if(!t)return;const d=$('ex-d-'+tid).value,r=clip($('ex-r-'+tid).value,300);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!r){toast('請填寫新期限與核准原因');return}
+  await guard(async()=>{await S.db.doc('tasks/'+tid).update({dueApproved:d,extensionReason:r,history:hist(t.history,{at:new Date().toISOString(),what:'主管核准延期至 '+d+'：'+r})});dirty.delete('ex-d-'+tid);dirty.delete('ex-r-'+tid)},'已核准延期')}
+async function saveProgress(tid){const t=S.tasks.find(x=>x.id===tid);if(!t||t.owner!==S.myRole)return;const prev=S.progress[S.myRole][tid]||{};
+  const status=$('pg-s-'+tid).value,blocker=clip($('pg-b-'+tid).value,500),extDate=$('pg-ed-'+tid).value,extReason=clip($('pg-er-'+tid).value,300);
+  let doneDate=prev.doneDate||'';if(status==='已完成'&&!doneDate)doneDate=today();if(status!=='已完成')doneDate='';
+  if(status==='卡關'&&!blocker){toast('卡關時請說明阻礙');return}
+  if(extDate&&!extReason){toast('申請延期請寫原因');return}
+  const now=new Date().toISOString();const changes=[];if(status!==(prev.status||'未開始'))changes.push('狀態→'+status);if(blocker!==(prev.blocker||''))changes.push('更新阻礙說明');if(extDate&&extDate!==(prev.extDate||''))changes.push('申請延期至 '+extDate);
+  if(!changes.length){toast('沒有變更');return}
+  await guard(async()=>{await S.db.doc('staff/'+S.myId+'/progress/'+tid).set({status,doneDate,blocker,extDate,extReason,updatedAt:now,history:hist(prev.history,{at:now,what:changes.join('、')})});['s','b','ed','er'].forEach(x=>dirty.delete('pg-'+x+'-'+tid))},'進度已更新')}
+async function deletePlan(pid){if(S.confirmDel!==pid){S.confirmDel=pid;render();return}S.confirmDel=null;await guard(()=>S.db.doc('staff/'+S.myId+'/plans/'+pid).delete(),'企劃已刪除')}
+async function assignRole(role,uid){const next={...S.roles};if(uid)next[role]=uid;else delete next[role];
+  await guard(()=>S.db.doc('config/roles').set(next),uid?'已指定 '+ROLES[role].label:'已取消指定')}
+
+/* ---------- 渲染 ---------- */
+function acctOf(role){const id=S.roles[role];return id?(S.names[id]||'已指定帳號'):'未指定'}
+function nameOf(role){const n=S.staffNames[role];if(n)return n;if(ROLES[role].person)return ROLES[role].person;if(!sharedMode()){const id=S.roles[role];if(id&&S.names[id])return S.names[id]}return ROLES[role].domain}
+function bannerHtml(){
+  if(S.preview)return `<div class="banner info bar" style="justify-content:space-between"><span><b>預覽模式</b>：這是小編看到的畫面，按鈕不會存檔。小編實際登入時，這裡會顯示「目前填寫人」選單。</span><span class="bar"><label>預覽 <select id="sel-preview">${KEYS.map(k=>`<option value="${k}"${k===S.preview?' selected':''}>${ROLES[k].label}｜${esc(nameOf(k))}</option>`).join('')}</select></label><button class="btn sm" data-act="end-preview">回到主管畫面</button></span></div>`;
+  if(!S.db)return S.offline?'<div class="banner crit">無法連線到資料庫，請重新整理頁面。</div>':'<div class="banner info">正在連線共用資料…</div>';
+  if(S.stale)return '<div class="banner warn">資料連線較慢，畫面可能不是最新狀態。</div>';
+  if(!S.ready)return '<div class="banner info">正在載入資料…</div>';
+  if(S.isOwner&&KEYS.some(k=>!S.roles[k]))return '<div class="banner warn">尚未把三位小編都指定為 A／B／C，請到「設定與說明」完成。</div>';
+  if(!S.isOwner&&!S.myRole)return '<div class="banner warn">你還沒被指定為 A／B／C 小編，目前只能檢視。請資訊組長在設定中指定你。</div>';
+  if(!S.isOwner&&S.myRoles.length>1)return `<div class="banner warn bar" style="justify-content:space-between"><span>共用帳號模式：請先選擇你是誰再填寫。系統無法驗證身分，請只填自己的資料。</span><label>目前填寫人 <select id="sel-me">${S.myRoles.map(k=>`<option value="${k}"${k===S.myRole?' selected':''}>${ROLES[k].label}｜${esc(nameOf(k))}</option>`).join('')}</select></label></div>`;
+  return ''}
+function sharedMode(){const ids=KEYS.map(k=>S.roles[k]).filter(Boolean);return new Set(ids).size<ids.length}
+function roleTag(){if(S.isOwner)return '資訊組長（主管）';if(S.myRole)return ROLES[S.myRole].label+'｜'+ROLES[S.myRole].domain;return '檢視者'}
+
+function planCard(role,p,mine,showRole){const st=planStatus(role,p);const r=st.r;
+  let h=`<article class="entry"><div class="etop"><div><strong>${esc(p.title)}</strong><div class="meta">${showRole?esc(ROLES[role].label)+'｜'+esc(nameOf(role))+' · ':''}${esc(p.date)} · ${esc(p.channel)} · ${esc(p.format)}${p.reviewer?' · 審稿：'+esc(p.reviewer):''}</div></div><span class="pill ${st.c}">${esc(st.t)}</span></div>
+  <dl class="kv"><dt>受眾</dt><dd>${esc(p.audience)}</dd><dt>目的</dt><dd>${esc(p.goal)}</dd><dt>選題理由</dt><dd>${esc(p.reason)}</dd>${p.idea?`<dt>構想</dt><dd>${esc(p.idea)}</dd>`:''}${p.expected?`<dt>預期成效</dt><dd>${esc(p.expected)}</dd>`:''}</dl>`;
+  if(r&&r.comment)h+=`<div class="sub"><div class="meta">主管意見（${esc(fmtTime(r.at))}）</div><div>${esc(r.comment)}</div></div>`;
+  if(mine||S.isOwner)h+=`<div class="actions" style="justify-content:flex-start"><a class="btn sm ghost" style="text-decoration:none" href="${GEN_URL}" target="_blank" rel="noopener" data-act="gen-copy" data-role="${role}" data-id="${esc(p.id)}">複製企劃並開啟發文產生器</a></div>`;
+  if(mine)h+=`<div class="actions"><button class="btn sm ghost" data-act="edit-plan" data-id="${esc(p.id)}">修改</button><button class="btn sm ${S.confirmDel===p.id?'crit':'ghost'}" data-act="del-plan" data-id="${esc(p.id)}">${S.confirmDel===p.id?'確定刪除？':'刪除'}</button></div>`;
+  if(S.isOwner)h+=`<div class="sub"><label class="f">審核意見 <small>退修必填</small><input id="rv-${role}-${esc(p.id)}" maxlength="500" placeholder="例：標題改成問句、加上醫師審稿時間"></label><div class="actions"><button class="btn sm crit" data-act="review" data-role="${role}" data-id="${esc(p.id)}" data-d="退修">退修</button><button class="btn sm ok" data-act="review" data-role="${role}" data-id="${esc(p.id)}" data-d="核定">核定</button></div></div>`;
+  return h+'</article>'}
+
+const strs=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.trim()):[];
+const ul=a=>a.length?'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
+function directionCard(m){const d=S.directions[m];const myR=S.myRole&&!S.isOwner?S.myRole:null;
+  if(!d)return `<div class="dir"><div class="dir-head"><div><div class="eyebrow">宏編｜${esc(m)} 行銷方向</div></div></div><div class="dir-body"><p class="note">${S.isOwner?'這個月還沒有行銷方向。跟宏編討論定案後會發布在這裡，小編排企劃時就能看到。':'主管還沒發布這個月的行銷方向，先依各帳號的經營重點排企劃。'}</p></div></div>`;
+  const st=d.status==='定案'?'<span class="pill p-ok">定案</span>':'<span class="pill p-warn">草案</span>';
+  const dates=Array.isArray(d.dates)?d.dates.filter(x=>x&&typeof x==='object'):[];
+  const sections=Array.isArray(d.sections)?d.sections.filter(x=>x&&typeof x==='object'):[];
+  const by=d.byRole&&typeof d.byRole==='object'?d.byRole:{};
+  const order=myR?[myR,...KEYS.filter(k=>k!==myR)]:KEYS;
+  let h=`<div class="dir"><div class="dir-head"><div><div class="eyebrow">宏編｜${esc(m)} 行銷方向</div><h2>${esc(d.title||m+' 行銷方向')}</h2></div>${st}</div><div class="dir-body">`;
+  if(d.summary)h+=`<p>${esc(d.summary)}</p>`;
+  if(strs(d.goals).length)h+=`<div><h3>本月重點</h3>${ul(strs(d.goals))}</div>`;
+  if(dates.length)h+=`<div><h3>重要日期</h3><div class="scroll"><table><tbody>${dates.map(x=>`<tr><td>${esc(x.date)}</td><td style="white-space:normal">${esc(x.event)}</td></tr>`).join('')}</tbody></table></div></div>`;
+  if(KEYS.some(k=>strs(by[k]).length))h+=`<div><h3>各小編方向</h3><div class="dir-roles">${order.map(k=>`<div class="dir-role${k===myR?' me':''}"><h3><span>${ROLES[k].label}｜${esc(nameOf(k))}</span>${k===myR?'<span class="pill p-info">我的</span>':''}</h3>${ul(strs(by[k]))||'<p class="note">—</p>'}</div>`).join('')}</div></div>`;
+  sections.forEach(sec=>{if(sec.heading||strs(sec.items).length)h+=`<div><h3>${esc(sec.heading||'')}</h3>${ul(strs(sec.items))}</div>`});
+  if(strs(d.notes).length)h+=`<div><h3>注意事項</h3>${ul(strs(d.notes))}</div>`;
+  if(d.updatedAt)h+=`<p class="note">最後更新：${esc(fmtTime(d.updatedAt))}</p>`;
+  return h+'</div></div>'}
+/* ---------- 問宏編 ---------- */
+const PLAN_RE=/```plan\s*([\s\S]*?)```/;
+function splitAnswer(t){const m=String(t||'').match(PLAN_RE);let sugs=[];if(m){try{const v=JSON.parse(m[1]);if(Array.isArray(v))sugs=v.filter(x=>x&&typeof x==='object'&&x.title).slice(0,8)}catch(e){}}
+  return{body:String(t||'').replace(PLAN_RE,'').replace(/```plan[\s\S]*$/,'').trim(),sugs}}
+function curRole(){return S.preview||S.myRole}
+function aiRules(){const role=curRole();const R=ROLES[role];const m=S.month;const d=S.directions[m];
+  const mine=S.plans[role].filter(p=>p.month===m).map(p=>p.date+'｜'+p.channel+'｜'+p.format+'｜'+p.title).join('\n')||'（尚無）';
+  const chs=chOf(role).map(c=>c.name+'（'+c.type+'）').join('、');
+  const dir=d?JSON.stringify({title:d.title,summary:d.summary,goals:d.goals,dates:d.dates,mine:(d.byRole||{})[role],notes:d.notes}).slice(0,6000):'主管尚未發布本月行銷方向。';
+  return `你是「宏編」，宏其婦幼醫院（桃園市中壢區）網路行銷團隊的企劃顧問，正在協助 ${R.label}（${nameOf(role)}，負責${R.domain}）規劃 ${m} 的社群企劃。
+規則：
+- 使用繁體中文、台灣用語，回答精簡、具體、可執行。
+- 醫療內容要正確、保守，不誇大療效、不保證結果；提醒需要醫師審稿的地方。不使用病患個資或可辨識的個案。
+- 發文標準：五個核心帳號每週各至少 2 篇；醫師指定帳號每月至少 2 篇。宏其 IG 與海扶刀 FB 是優先改善帳號。
+- 同一素材在不同平台要調整敘事，不要原文照貼。
+- 只能建議，不能替小編存檔；企劃要由小編確認後自己按「新增企劃」。
+這位小編可用的平台：${chs}
+內容形式選項：${FORMATS.join('、')}
+本月行銷方向：${dir}
+這位小編本月已排的企劃：
+${mine}
+當你提出具體可排程的貼文建議時，在回答最後附上一個區塊，格式必須完全如下（JSON 陣列，最多 5 筆；channel 必須是上面平台清單中的名稱、format 必須是內容形式選項之一、date 為 ${m} 內的 YYYY-MM-DD）：
+\`\`\`plan
+[{"title":"","channel":"","format":"","date":"","audience":"","goal":"","reason":"","idea":"","expected":"","reviewer":""}]
+\`\`\`
+沒有具體建議時不要附這個區塊。`}
+function aiCard(){const A=S.ai;
+  if(!S.sample||A.off)return `<div class="card"><h2>問宏編</h2><p class="note">${A.off?'這個帳號目前無法使用問宏編（未授權或未開放）。':'Google 版不提供問宏編，需要時請直接使用自己的 Claude。'}</p></div>`;
+  const msgs=A.turns.map((t,i)=>{if(t.role==='user')return `<div class="msg u">${esc(t.content)}</div>`;const x=splitAnswer(t.content);
+    return `<div class="msg a">${esc(x.body)}${x.sugs.length?`<div class="sugs">${x.sugs.map((g,j)=>`<div class="sug"><span><b>${esc(g.title)}</b><br><span class="note">${esc(g.date||'')} · ${esc(g.channel||'')} · ${esc(g.format||'')}</span></span><button class="btn sm" data-act="ai-fill" data-t="${i}" data-j="${j}">帶入表單</button></div>`).join('')}</div>`:''}</div>`}).join('');
+  const live=A.busy?`<div class="msg a" id="ai-live">${esc(splitAnswer(A.stream).body||'宏編思考中…')}</div>`:'';
+  const quick=['這個月我的帳號該排哪些題目？','幫我檢查本月排程有沒有漏掉的週次','給我 3 個 IG Reels 切角','把我的題目改成更吸睛的標題'];
+  return `<div class="card"><div class="etop" style="margin-bottom:10px"><div><h2 style="margin:0">問宏編</h2><p class="note">依本月行銷方向與你負責的平台給建議。不會記住對話，也不會自動存檔；醫療內容仍需審稿。</p></div>${A.turns.length&&!A.busy?'<button class="btn sm ghost" data-act="ai-clear">清除對話</button>':''}</div>
+  ${A.turns.length||A.busy?`<div class="ai-log" id="ai-log">${msgs}${live}</div>`:`<div class="chips">${quick.map(q=>`<button class="chip" data-act="ai-quick" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}
+  ${A.err?`<p class="note" style="color:var(--crit);margin-top:8px">${esc(A.err)}</p>`:''}
+  <div class="grid" style="margin-top:12px;grid-template-columns:minmax(0,1fr) auto;align-items:end"><label class="f">你的問題<textarea id="ai-in" maxlength="1500" placeholder="例：12 月海扶刀 FB 可以做什麼題目？" ${A.busy?'disabled':''}></textarea></label><div class="stack" style="gap:6px">${A.busy?'<button class="btn crit" data-act="ai-stop">停止</button>':'<button class="btn" data-act="ai-send">送出</button>'}</div></div></div>`}
+async function aiSend(q){const A=S.ai;if(A.busy||!S.sample||!curRole())return;q=clip(q,1500);if(!q){toast('請輸入問題');return}
+  A.turns.push({role:'user',content:q});if(A.turns.length>12)A.turns=A.turns.slice(-12);while(A.turns.length&&A.turns[0].role!=='user')A.turns.shift();
+  A.busy=true;A.stream='';A.err='';dirty.delete('ai-in');const ctl=new AbortController();A.ctl=ctl;render();scrollAi();
+  try{const {text,truncated}=await S.sample([{role:'user',content:aiRules()},...A.turns],{cache:false,signal:ctl.signal,onText:({text})=>{A.stream=text;const el=$('ai-live');if(el)el.textContent=splitAnswer(text).body||'宏編思考中…';scrollAi()}});
+    A.turns.push({role:'assistant',content:text});if(truncated)A.err='回答太長被截斷，可以請宏編分段回答。'}
+  catch(e){const c=e&&e.code;if(e&&e.text)A.turns.push({role:'assistant',content:e.text+'\n（回答中斷）'});
+    if(c==='not_granted'||c==='sampling_disabled'||c==='not_declared'||c==='capability_disabled'||c==='capability_removed')A.off=true;
+    else if(c==='cancelled'){}else if(c==='rate_limited')A.err='使用次數太多或已達用量上限，請稍後再試。';else if(c==='session_expired')A.err='登入已過期，請重新登入 Claude。';else if(c==='refused')A.err='宏編無法回答這個問題，請換個問法。';else A.err='回覆中斷，請再試一次。'}
+  finally{A.busy=false;A.ctl=null;A.stream='';render();scrollAi()}}
+function scrollAi(){const l=$('ai-log');if(l)l.scrollTop=l.scrollHeight}
+function aiFill(ti,j){const t=S.ai.turns[ti];if(!t)return;const g=splitAnswer(t.content).sugs[j];if(!g)return;
+  S.editPlan=null;const set=(id,v)=>{const el=$(id);if(el&&v!=null&&v!==''){el.value=String(v);dirty.set(id,el.value)}};
+  const names=chOf(curRole()).map(c=>c.name);
+  set('p-month',S.month);if(names.includes(g.channel))set('p-channel',g.channel);if(FORMATS.includes(g.format))set('p-format',g.format);
+  if(/^\d{4}-\d{2}-\d{2}$/.test(g.date||'')&&g.date.slice(0,7)===S.month)set('p-date',g.date);
+  set('p-title',clip(g.title,120));set('p-aud',clip(g.audience,300));set('p-goal',clip(g.goal,500));set('p-reason',clip(g.reason,500));set('p-idea',clip(g.idea,1500));set('p-exp',clip(g.expected,300));set('p-rev',clip(g.reviewer,80));
+  const f=$('p-title');if(f){f.scrollIntoView({behavior:'smooth',block:'center'});f.focus({preventScroll:true})}
+  toast('已帶入表單，請確認內容後按「新增企劃」')}
+/* ---------- 首頁：待辦 ---------- */
+function todoRow(level,text,tab,btn,extra){return `<div class="entry" style="flex-direction:row;align-items:center;justify-content:space-between;gap:10px"><span class="bar" style="gap:10px;flex-wrap:nowrap;min-width:0"><span class="pill ${level}" style="flex:none">${level==='p-crit'?'要處理':level==='p-warn'?'注意':level==='p-ok'?'完成':'提醒'}</span><span style="min-width:0;overflow-wrap:anywhere">${text}</span></span><button class="btn sm" style="flex:none" data-act="go-tab" data-tab="${tab}"${extra||''}>${btn||'前往'}</button></div>`}
+function renderHome(){const el=$('pane-home');const owner=S.isOwner;const me=S.myRole&&!S.isOwner?S.myRole:null;const t0=today();const nm=nextMonth();const cm=ymNow();let rows=[];
+  if(me){const sub=S.months[me][nm];const dl=deadlineOf(nm);const n=S.plans[me].filter(p=>p.month===nm).length;
+    rows.push(sub?todoRow('p-ok',`${esc(nm)} 企劃已提交（${n} 篇）`,'plan','查看'):todoRow(t0>dl?'p-crit':'p-warn',`${esc(nm)} 企劃：已排 ${n} 篇，請在 <b>${esc(dl)}</b> 前按「提交企劃」`,'plan','去排企劃'));
+    const ret=S.plans[me].filter(p=>planStatus(me,p).t==='退修').length;if(ret)rows.push(todoRow('p-crit',`${ret} 篇企劃被退修，請看主管意見後修改`,'plan'));
+    const ts=S.tasks.filter(t=>t.owner===me).map(taskState).filter(x=>x.st!=='已完成');const od=ts.filter(x=>x.flag==='逾期').length;
+    if(ts.length)rows.push(todoRow(od?'p-crit':'p-info',`未完成的工作 ${ts.length} 件${od?`，其中 <b>${od} 件逾期</b>`:''}；每週至少更新一次進度`,'task'));
+    if(isWorkday(t0)&&needFill(me,t0))rows.push(todoRow('p-warn',logStatus(me,t0).st==='退回修改'?'今天的工作日誌被主管退回，請修改後再送出':'今天的工作日誌還沒送出，下班前記得填寫並送出','log','去填寫'));
+    {const n=allTracks().filter(t=>{const x=trk(t);return x.owner===me&&x.st==='追蹤中'}).length;if(n)rows.push(todoRow('p-info',`我負責的追蹤事項 ${n} 件`,'log','查看'))}
+    {const y=[1,2,3,4].map(n=>dAdd(t0,-n)).find(isWorkday);if(y&&needFill(me,y))rows.push(todoRow('p-warn',`${esc(y.slice(5))}（${wd(y)}）的工作日誌${logStatus(me,y).st==='退回修改'?'被退回':'沒有送出'}`,'log','補填',''))}
+    mCfg().types.forEach(t=>[cm,nm].forEach(m=>{if(t.assign[m]===me){const mt=meetTime(t.id,m);rows.push(mt?todoRow('p-info',`你負責 ${esc(m)} ${esc(t.name)}：${esc(fmtDT(mt.datetime))}${mt.place?' · '+esc(mt.place):''}`,'activity','查看'):todoRow('p-warn',`你負責 ${esc(m)} ${esc(t.name)}，請填寫開會時間`,'activity','去填寫'))}}));
+    const md=myDutiesThisMonth(me);if(md.length)rows.push(todoRow('p-warn',`這個月輪到你值班：<b>${esc(md.join('、'))}</b>`,'activity','查看值班'));
+    const up=S.rotations.filter(r=>rotWho(r)===me&&r.status==='已排定'&&(r.date||'')>=t0).sort(rotSort).at(0);if(up)rows.push(todoRow('p-info',`你負責的下一場：<b>${esc(up.date)} ${esc(up.type)}</b>${up.note?'（'+esc(up.note)+'）':''}`,'activity'));
+    if(me==='A'&&!HIDE_VC){const pc=complaintList().filter(x=>!x.st||!['已結案','已轉權責單位'].includes(x.st.status)).length;if(pc)rows.push(todoRow('p-crit',`轉交給你的客訴待處理 <b>${pc} 件</b>`,'task'))}
+    const vs=videoState(me,cm);if(!HIDE_VC&&vs.required&&!vs.items.length)rows.push(todoRow(t0>vs.dl?'p-crit':'p-warn',`本月有做影片，請在 ${esc(vs.dl)} 前挑 1 支交給昱歡並登記`,'task'));
+    const sw=S.swaps[me].filter(r=>!r.self&&!S.sdec[S.roles[me]+'__'+r.id]).length+S.changes[me].filter(r=>!S.cdec[S.roles[me]+'__'+r.id]).length;if(sw)rows.push(todoRow('p-info',`你有 ${sw} 件申請等待主管回覆`,'activity'));
+  }
+  if(owner){const pend=KEYS.reduce((n,k)=>n+S.plans[k].filter(p=>['待審核','已修改，待重審'].includes(planStatus(k,p).t)).length,0);
+    if(pend)rows.push(todoRow('p-crit',`待審核的企劃 <b>${pend} 篇</b>`,'plan','去審核',' data-pending="1"'));
+    const ext=S.tasks.filter(t=>{const pr=S.progress[t.owner][t.id]||{};return pr.extDate&&pr.extDate!==t.dueApproved&&pr.status!=='已完成'}).length;if(ext)rows.push(todoRow('p-crit',`小編申請延期 <b>${ext} 件</b>`,'task'));
+    const ap=swapList().filter(x=>!x.d).length+reqList().filter(x=>!x.d).length;if(ap)rows.push(todoRow('p-crit',`輪值調換／活動更換申請 <b>${ap} 件</b>`,'activity'));
+    const pc=complaintList().filter(x=>!x.st||!['已結案','已轉權責單位'].includes(x.st.status)).length;if(pc&&!HIDE_VC)rows.push(todoRow('p-warn',`客訴尚未結案 ${pc} 件（${esc(nameOf('A'))} 處理中）`,'task','查看'));
+    const od=S.tasks.map(taskState).filter(x=>x.flag==='逾期').length;if(od)rows.push(todoRow('p-warn',`逾期工作 ${od} 件`,'task'));
+    if(isWorkday(t0)){const st=KEYS.map(k=>[k,logStatus(k,t0).st]);const miss=st.filter(x=>['未填','未送出','退回修改'].includes(x[1])).map(x=>nameOf(x[0]));const lv=st.filter(x=>x[1]==='請假').length;const done=st.length-miss.length-lv;
+      rows.push(todoRow(miss.length?'p-warn':'p-ok',`今日工作日誌已送出 ${done}／${KEYS.length-lv}${lv?'（請假 '+lv+'）':''}${miss.length?'，尚未送出：'+esc(miss.join('、')):''}`,'log','查看'))}
+    {const y=[1,2,3,4].map(n=>dAdd(t0,-n)).find(isWorkday);if(y){const miss=KEYS.filter(k=>needFill(k,y)).map(nameOf);if(miss.length)rows.push(todoRow('p-crit',`${esc(y.slice(5))}（${wd(y)}）有上班但沒寫日誌：${esc(miss.join('、'))}`,'log','查看'))}}
+    {const w=[0,1,2,3,4,5,6].map(n=>dAdd(t0,-n)).reduce((n,d)=>n+KEYS.filter(k=>logStatus(k,d).st==='已送出').length,0);if(w)rows.push(todoRow('p-crit',`待審核的工作日誌 <b>${w} 份</b>（近 7 天）`,'log','去審核'))}
+    const mp=meetSwapList().filter(x=>!x.d).length;if(mp)rows.push(todoRow('p-crit',`行銷會議更換申請 <b>${mp} 件</b>`,'activity'));
+    const mun=mCfg().types.filter(t=>!KEYS.includes(t.assign[nm])).map(t=>t.name);if(mun.length)rows.push(todoRow('p-warn',`${esc(nm)} 尚未指定負責人：${esc(mun.join('、'))}`,'activity','去設定'));
+    const unset=rDuties().filter(d=>!dutyWho(d,nm)).map(d=>d.name);if(unset.length)rows.push(todoRow('p-warn',`${esc(nm)} 值班尚未指定：${esc(unset.join('、'))}`,'activity','去設定'));
+    const notSub=KEYS.filter(k=>S.roles[k]&&!S.months[k][nm]).map(k=>ROLES[k].label.slice(0,1)+' '+nameOf(k));if(notSub.length)rows.push(todoRow(t0>deadlineOf(nm)?'p-crit':'p-info',`${esc(nm)} 企劃尚未提交：${esc(notSub.join('、'))}（期限 ${esc(deadlineOf(nm))}）`,'overview','看總覽'));
+    if(!S.directions[nm])rows.push(todoRow('p-info',`${esc(nm)} 行銷方向還沒發布，跟宏編討論後會放上來`,'plan','查看'));
+    if(KEYS.some(k=>!S.roles[k]))rows.push(todoRow('p-warn','還有小編沒有指定帳號，指定後小編才能填寫','setup','去指定'));
+  }
+  mCfg().types.forEach(t=>{const w=t.assign[cm];const mt=meetTime(t.id,cm);if(mt&&(!me||w!==me))rows.push(todoRow('p-info',`本月${esc(t.name)}：${esc(fmtDT(mt.datetime))}${mt.place?' · '+esc(mt.place):''}（${esc(ROLES[w]?ROLES[w].label.slice(0,1)+' '+nameOf(w):'')} 負責）`,'activity','查看'))});
+  const crit=rows.filter(r=>r.includes('p-crit')).length;
+  let h=`<div class="card"><h2>${owner?'主管待辦':me?esc(nameOf(me))+' 的待辦':'待辦'}</h2><p class="note">${rows.length?(crit?`有 ${crit} 件要優先處理。`:'目前沒有緊急事項。')+'按「前往」直接到該頁。':'目前沒有待辦事項。'}</p></div>`;
+  h+=rows.length?`<div class="entries">${rows.join('')}</div>`:'<div class="empty">都處理完了。</div>';
+  if(me||owner)h+=`<div class="card"><h3>常用</h3><div class="bar">${me?'<button class="btn sm ghost" data-act="go-tab" data-tab="plan">新增企劃</button><button class="btn sm ghost" data-act="go-tab" data-tab="task">更新工作進度</button>':'<button class="btn sm ghost" data-act="go-tab" data-tab="task">指派工作</button><button class="btn sm ghost" data-act="go-tab" data-tab="activity">登記輪值場次</button>'}<a class="btn sm ghost" style="text-decoration:none" href="${GEN_URL}" target="_blank" rel="noopener">社群發文產生器</a><button class="btn sm ghost" data-act="go-tab" data-tab="duty">工作職責</button></div></div>`;
+  el.innerHTML=h}
+/* ---------- 工作日誌（比照資訊室管理系統：時間＋內容、待追蹤、知識庫、送出審核、請假、列印） ---------- */
+const allLogs=()=>Object.values(S.logsBy).flat();
+function logOf(k,d){return allLogs().filter(x=>x.role===k&&x.date===d).sort((a,b)=>(a.updatedAt||'')<(b.updatedAt||'')?1:-1).at(0)||null}
+const isWorkday=d=>{const w=new Date(d+'T00:00:00').getDay();return w>=1&&w<=5};
+const dAdd=(d,n)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return ymd(x)};
+const wd=d=>'日一二三四五六'.charAt(new Date(d+'T00:00:00').getDay());
+const nowHM=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const byName=r=>r==='OWN'?'主管':(ROLES[r]?nameOf(r):'—');
+function logEntries(l){if(!l)return[];if(Array.isArray(l.entries))return l.entries;
+  if(Array.isArray(l.items))return l.items.map((x,i)=>({id:'o'+i,time:'',text:(x.cat?x.cat+'：':'')+(x.text||''),track:'',kb:false}));return[]}
+const sortE=a=>[...a].sort((x,y)=>(x.time||'99')<(y.time||'99')?-1:(x.time||'99')>(y.time||'99')?1:0);
+/* 請假 */
+const allLeaves=()=>[...Object.entries(S.leavesBy).flatMap(([uid,a])=>a.map(x=>({...x,path:'staff/'+uid+'/leaves/'+x.id}))),...S.rootLeaves.map(x=>({...x,path:'leaves/'+x.id}))];
+function leaveOf(k,d){return allLeaves().filter(x=>x.role===k&&x.date===d).sort((a,b)=>(a.at||'')<(b.at||'')?1:-1).find(x=>!x.cancelled)||null}
+/* 狀態：未填／未送出／已送出／已審核／退回修改／請假 */
+function logStatus(k,d){const l=logOf(k,d);const n=logEntries(l).length;
+  if(leaveOf(k,d)&&!(l&&l.submitted))return{st:'請假',cls:'p-mute',edit:true};
+  if(!l||!n)return{st:'未填',cls:'p-warn',edit:true};
+  if(!l.submitted)return{st:'未送出',cls:'p-warn',edit:true};
+  const c=S.lcom[l.uid+'__'+l.id];if(c&&c.reviewAt&&c.reviewAt>=(l.submittedAt||'')){if(c.review==='已審核')return{st:'已審核',cls:'p-ok',edit:false};if(c.review==='退回修改')return{st:'退回修改',cls:'p-crit',edit:true}}
+  return{st:'已送出',cls:'p-info',edit:false}}
+const needFill=(k,d)=>['未填','未送出','退回修改'].includes(logStatus(k,d).st);
+/* 追蹤事項 */
+function allTracks(){const out=[];Object.entries(S.tracksBy).forEach(([uid,a])=>a.forEach(t=>out.push({...t,key:uid+'__'+t.id})));S.rootTracks.forEach(t=>out.push({...t,key:'root__'+t.id}));return out.sort((a,b)=>(a.no||0)-(b.no||0))}
+const allTev=()=>[...Object.values(S.tevBy).flat(),...S.rootTev];
+function trk(t){const ev=allTev().filter(e=>e.tkey===t.key).sort((a,b)=>a.at<b.at?-1:1);let owner=t.owner,st='追蹤中',closedAt='';
+  ev.forEach(e=>{if(e.type==='transfer'&&ROLES[e.to])owner=e.to;if(e.type==='close'){st='已結案';closedAt=e.at}if(e.type==='reopen'){st='追蹤中';closedAt=''}});
+  const end=closedAt?closedAt.slice(0,10):today();const days=Math.max(0,Math.round((new Date(end+'T00:00:00')-new Date((t.createdAt||'').slice(0,10)+'T00:00:00'))/864e5));return{owner,st,closedAt,ev,days}}
+const canTrk=(t,s)=>S.isOwner||(S.myRole&&s.owner===S.myRole)||(S.myRole&&t.by===S.myRole);
+function logPath(l){return 'staff/'+l.uid+'/logs/'+l.id}
+async function logEnsure(k,d){const l=logOf(k,d);if(l)return l;return{uid:S.myId,id:k+'_'+d,role:k,date:d,entries:[],submitted:false,submittedAt:'',fresh:true}}
+async function logPut(l,entries,extra){const now=new Date().toISOString();const base={role:l.role,date:l.date,entries,submitted:!!l.submitted,submittedAt:l.submittedAt||'',createdAt:l.createdAt||now,updatedAt:now,...(extra||{})};
+  await S.db.doc(logPath(l)).set(base)}
+async function logAdd(){const me=S.myRole;if(!me||S.isOwner)return;const d=S.logDate;const s=logStatus(me,d);if(!s.edit){toast('這天的日誌已送出，不能再修改');return}
+  const text=clip(($('lgn-text')||{}).value,1500).trim();const time=(($('lgn-time')||{}).value||nowHM()).slice(0,5);if(!text){toast('請輸入工作內容');return}
+  await guard(async()=>{const photos=await uploadAll((S.logPend||[]).map(x=>x.blob));const l=await logEnsure(me,d);const es=[...logEntries(l),{id:newId(),time,text,track:'',kb:false,photos}];await logPut(l,es,{submitted:false});S.logPend=[];dirty.delete('lgn-text');dirty.delete('lgn-time');const el=$('lgn-text');if(el)el.value=''},'已新增一筆')}
+async function logEditSave(id){const me=S.myRole;const d=S.logDate;const l=logOf(me,d);if(!l||!logStatus(me,d).edit)return;
+  const text=clip(($('lge-text-'+id)||{}).value,1500).trim();const time=(($('lge-time-'+id)||{}).value||'').slice(0,5);if(!text){toast('內容不能空白');return}
+  const cur=logEntries(l).find(e=>e.id===id)||{};const st=S.logEditState&&S.logEditState.id===id?S.logEditState:null;const keep=st?st.photos:(cur.photos||[]);const pend=st?st.pend:[];
+  await guard(async()=>{const added=await uploadAll(pend.map(x=>x.blob));const photos=[...keep,...added];await logPut(l,logEntries(l).map(e=>e.id===id?{...e,text,time,photos}:e),{submitted:false});S.logEdit=null;S.logEditState=null;dirty.delete('lge-text-'+id);dirty.delete('lge-time-'+id)},'已修改')}
+async function logDel(id){const me=S.myRole;const d=S.logDate;const l=logOf(me,d);if(!l||!logStatus(me,d).edit)return;
+  await guard(()=>logPut(l,logEntries(l).filter(e=>e.id!==id),{submitted:false}),'已刪除')}
+async function logSubmit(){const me=S.myRole;const d=S.logDate;const l=logOf(me,d);if(!l||!logEntries(l).length){toast('還沒有內容可以送出');return}
+  await guard(()=>logPut(l,logEntries(l),{submitted:true,submittedAt:new Date().toISOString()}),'已送出 '+d+' 工作日誌，等待主管審核')}
+async function logFlag(uid,lid,eid,patch,msg){const l=allLogs().find(x=>x.uid===uid&&x.id===lid);if(!l)return;
+  await guard(()=>S.db.doc(logPath(l)).set({...Object.fromEntries(Object.entries(l).filter(([k])=>!['uid','id'].includes(k))),entries:logEntries(l).map(e=>e.id===eid?{...e,...patch}:e),updatedAt:l.updatedAt||new Date().toISOString()}),msg)}
+async function logToTrack(uid,lid,eid){const l=allLogs().find(x=>x.uid===uid&&x.id===lid);const e=l&&logEntries(l).find(x=>x.id===eid);if(!e||e.track)return;
+  const no=Math.max(0,...allTracks().map(t=>t.no||0))+1;const tid=newId();const now=new Date().toISOString();const who=S.isOwner?'OWN':S.myRole;
+  const path=S.isOwner?'tracks/'+tid:'staff/'+S.myId+'/tracks/'+tid;const tkey=(S.isOwner?'root':S.myId)+'__'+tid;
+  await guard(async()=>{await S.db.doc(path).set({no,title:clip(e.text,600),owner:l.role,by:who,createdAt:now,date:l.date,from:l.uid+'/'+l.id+'/'+eid});
+    await S.db.doc(logPath(l)).set({...Object.fromEntries(Object.entries(l).filter(([k])=>!['uid','id'].includes(k))),entries:logEntries(l).map(x=>x.id===eid?{...x,track:tkey}:x),updatedAt:l.updatedAt||now})},'已建立追蹤事項 #'+no)}
+async function trkNew(){if(!S.isOwner)return;const title=clip(($('lgt-new-title')||{}).value,600).trim();const owner=($('lgt-new-owner')||{}).value;if(!title||!ROLES[owner]){toast('請填寫事項並選擇負責人');return}
+  const no=Math.max(0,...allTracks().map(t=>t.no||0))+1;const tid=newId();
+  await guard(async()=>{await S.db.doc('tracks/'+tid).set({no,title,owner,by:'OWN',createdAt:new Date().toISOString(),date:today(),from:''});dirty.delete('lgt-new-title')},'已新增追蹤事項 #'+no+'，交給 '+nameOf(owner))}
+async function trkEvent(key,type){const t=allTracks().find(x=>x.key===key);if(!t)return;const s=trk(t);if(!canTrk(t,s)){toast('只有負責人或主管可以操作');return}
+  const fid=key.replace(/[^\w-]/g,'_');const text=type==='note'?clip(($('lgt-note-'+fid)||{}).value,800).trim():'';const to=type==='transfer'?($('lgt-to-'+fid)||{}).value:'';
+  if(type==='note'&&!text){toast('請輸入追蹤紀錄');return}if(type==='transfer'&&(!ROLES[to]||to===s.owner)){toast('請選擇要轉派的人');return}
+  const now=new Date().toISOString();const who=S.isOwner?'OWN':S.myRole;const eid=newId();const path=S.isOwner?'trackEvents/'+eid:'staff/'+S.myId+'/trackEvents/'+eid;
+  await guard(async()=>{await S.db.doc(path).set({tkey:key,type,text,to,by:who,at:now});
+    if(!S.isOwner&&(type==='note'||type==='close')&&logStatus(S.myRole,today()).edit){const l=await logEnsure(S.myRole,today());
+      await logPut(l,[...logEntries(l),{id:newId(),time:nowHM(),text:type==='note'?'【追蹤 #'+t.no+'】'+clip(t.title,60)+'：'+text:'【完成結案 #'+t.no+'】'+clip(t.title,120),track:key,kb:false}],{submitted:false})}
+    dirty.delete('lgt-note-'+fid);S.trkOpen=null},{note:'已新增追蹤紀錄（同步寫入今天的日誌）',transfer:'已轉派給 '+(ROLES[to]?nameOf(to):''),close:'已完成結案',reopen:'已重新開啟'}[type])}
+/* 主管審核 */
+async function logReview(k,d,review){const l=logOf(k,d);if(!l||!S.isOwner)return;const key=l.uid+'__'+l.id;const prev=S.lcom[key]||{};const v=clip(($('lc-'+k)||{}).value,300);
+  if(review==='退回修改'&&!v){toast('退回時請在回饋欄寫明要修改的地方');return}const now=new Date().toISOString();
+  await guard(async()=>{await S.db.doc('logComments/'+key).set({...prev,comment:v,at:now,review,reviewAt:now});dirty.delete('lc-'+k)},review==='已審核'?'已審核 '+nameOf(k)+' 的日誌':'已退回給 '+nameOf(k)+' 修改')}
+async function logReviewAll(d){if(!S.isOwner)return;const ks=KEYS.filter(k=>logStatus(k,d).st==='已送出');if(!ks.length){toast('這天沒有待審核的日誌');return}const now=new Date().toISOString();
+  await guard(async()=>{for(const k of ks){const l=logOf(k,d);const key=l.uid+'__'+l.id;const prev=S.lcom[key]||{};await S.db.doc('logComments/'+key).set({...prev,at:prev.at||now,review:'已審核',reviewAt:now})}},'已全部審核 '+ks.length+' 份')}
+async function logComment(k,d){const l=logOf(k,d);if(!l||!S.isOwner)return;const key=l.uid+'__'+l.id;const prev=S.lcom[key]||{};const v=clip(($('lc-'+k)||{}).value,300);
+  await guard(async()=>{await S.db.doc('logComments/'+key).set({...prev,comment:v,at:new Date().toISOString()});dirty.delete('lc-'+k)},'已儲存主管回饋')}
+/* 請假登記：主管或有上班的同仁都可以幫人按請假，當天就免填 */
+async function leaveSet(k,d,cancel){if(!ROLES[k]||!/^\d{4}-\d{2}-\d{2}$/.test(d))return;const now=new Date().toISOString();const who=S.isOwner?'OWN':S.myRole;if(!who)return;
+  const cur=leaveOf(k,d);if(cancel&&!cur)return;
+  await guard(async()=>{if(cancel){await S.db.doc(cur.path).set({...Object.fromEntries(Object.entries(cur).filter(([x])=>!['id','path'].includes(x))),cancelled:true,cancelBy:who,cancelAt:now})}
+    else{const p=S.isOwner?'leaves/'+k+'_'+d:'staff/'+S.myId+'/leaves/'+k+'_'+d;await S.db.doc(p).set({role:k,date:d,by:who,at:now,cancelled:false})}},cancel?'已取消請假':'已登記 '+nameOf(k)+' '+d+' 請假，當天免填日誌')}
+function logImportOpts(k,d){const ps=(S.plans[k]||[]).filter(p=>p.date===d).map(p=>({v:'p:'+p.id,t:'企劃｜'+p.channel+'｜'+p.title}));const ts=S.tasks.filter(t=>t.owner===k&&taskState(t).st!=='已完成').map(t=>({v:'t:'+t.id,t:'工作｜'+t.title}));
+  const rs=S.rotations.filter(r=>rotWho(r)===k&&r.date===d&&r.status!=='取消').map(r=>({v:'r:'+r.id,t:'輪值｜'+r.type}));return [...ps,...ts,...rs]}
+/* 畫面元件 */
+function entryHTML(l,e,o){const tk=e.track&&allTracks().find(t=>t.key===e.track);const ed=o.edit&&S.logEdit===e.id;
+  if(ed)return `<div class="lgi"><div class="bar"><input type="time" id="lge-time-${e.id}" value="${esc(e.time)}" style="width:auto"><span class="note">修改內容</span></div><textarea id="lge-text-${e.id}" maxlength="1500" style="margin-top:6px">${esc(e.text)}</textarea>${photoEditHTML(e.id)}<div class="bar" style="margin-top:6px"><button class="btn sm" data-act="lge-save" data-id="${e.id}">儲存修改</button><button class="btn sm ghost" data-act="lge-cancel">取消</button></div></div>`;
+  return `<div class="lgi"><div class="lgt"><span class="lgtime">⏱ ${esc(e.time||'--:--')}</span><span class="lgtx">${esc(e.text)}</span></div>${thumbsHTML(e.photos)}<div class="bar" style="margin-top:6px">
+  ${e.track?`<span class="pill p-warn">📌 已建立追蹤${tk?' #'+tk.no+'（'+trk(tk).st+'）':''}</span>`:(o.act?`<button class="btn sm lgbtn-trk" data-act="lg-trk" data-uid="${esc(l.uid)}" data-lid="${esc(l.id)}" data-eid="${e.id}">📌 待追蹤</button>`:'')}
+  ${e.kb?`<span class="pill p-info">📚 已加入知識庫</span>${o.act?`<button class="btn sm ghost" data-act="lg-kb" data-v="0" data-uid="${esc(l.uid)}" data-lid="${esc(l.id)}" data-eid="${e.id}">移出</button>`:''}`:(o.act?`<button class="btn sm lgbtn-kb" data-act="lg-kb" data-v="1" data-uid="${esc(l.uid)}" data-lid="${esc(l.id)}" data-eid="${e.id}">📚 加入知識庫</button>`:'')}
+  ${o.edit?`<span style="margin-left:auto"></span><button class="btn sm ghost" data-act="lge-open" data-id="${e.id}">編輯</button><button class="btn sm ghost" data-act="lge-del" data-id="${e.id}">刪除</button>`:''}</div></div>`}
+function trackHTML(t){const s=trk(t);const fid=t.key.replace(/[^\w-]/g,'_');const can=canTrk(t,s);const open=S.trkOpen===t.key;
+  return `<div class="lgi"><div class="etop"><div style="white-space:pre-wrap"><b>📌 #${t.no||'?'}　${esc(t.title)}</b></div><span class="pill ${s.st==='已結案'?'p-ok':'p-warn'}">${s.st}</span></div>
+  <p class="note" style="margin-top:4px">${esc((t.createdAt||'').slice(0,10))} 由 ${esc(byName(t.by))} 建立｜負責：${esc(byName(s.owner))}｜${s.st==='已結案'?'歷時':'已'} ${s.days} 天</p>
+  ${trackThumbs(t)}
+  ${s.ev.length?`<div class="trkev">${s.ev.map(e=>`<div>📍 ${esc(fmtTime(e.at))} ${esc(byName(e.by))}：${e.type==='note'?esc(e.text):e.type==='transfer'?'轉派給 '+esc(byName(e.to)):e.type==='close'?'完成結案':'重新開啟'}</div>`).join('')}</div>`:''}
+  ${can?(s.st==='已結案'?`<div class="bar" style="margin-top:6px"><button class="btn sm ghost" data-act="trk-ev" data-type="reopen" data-key="${esc(t.key)}">重新開啟</button></div>`:
+   (open?`<div style="margin-top:6px"><textarea id="lgt-note-${fid}" maxlength="800" placeholder="今天的進度、聯絡結果…（會同步寫進今天的日誌）"></textarea><div class="bar" style="margin-top:6px"><button class="btn sm" data-act="trk-ev" data-type="note" data-key="${esc(t.key)}">儲存紀錄</button><button class="btn sm ghost" data-act="trk-open" data-key="">取消</button></div></div>`:
+   `<div class="bar" style="margin-top:6px"><button class="btn sm" data-act="trk-open" data-key="${esc(t.key)}">＋ 新增追蹤紀錄</button><select id="lgt-to-${fid}" style="width:auto"><option value="">轉派給…</option>${KEYS.filter(k=>k!==s.owner).map(k=>`<option value="${k}">${esc(ROLES[k].label.slice(0,1)+' '+nameOf(k))}</option>`).join('')}</select><button class="btn sm ghost" data-act="trk-ev" data-type="transfer" data-key="${esc(t.key)}">↪ 轉派</button><button class="btn sm ghost" data-act="trk-ev" data-type="close" data-key="${esc(t.key)}">✅ 完成結案</button></div>`)):''}</div>`}
+function logNav(){const m=S.logMode;const b=(v,t)=>`<button class="btn sm ${m===v?'':'ghost'}" data-act="lg-mode" data-v="${v}">${t}</button>`;
+  return `<div class="bar" style="flex-wrap:wrap">${S.isOwner?'':b('mine','📝 我的日誌')}${b('all','👀 大家的日誌')}${b('tracks','📌 全部追蹤事項')}${b('kb','📚 知識庫')}${b('print','🖨 列印／下載')}</div>`}
+function dateBar(id,d,act){return `<div class="bar" style="margin-top:10px"><button class="btn sm ghost" data-act="${act}" data-n="-1">前一天</button><label>日期 <input type="date" id="${id}" value="${esc(d)}"></label><span class="note">星期${wd(d)}</span><button class="btn sm ghost" data-act="${act}" data-n="1">後一天</button>${d!==today()?`<button class="btn sm ghost" data-act="${act}" data-n="0">今天</button>`:''}</div>`}
+function renderLog(){const el=$('pane-log');const owner=S.isOwner;const me=S.myRole&&!S.isOwner?S.myRole:null;
+  if(!me&&!owner){el.innerHTML='<div class="empty">指定為小編後才能填寫工作日誌。</div>';return}
+  if(owner&&S.logMode==='mine')S.logMode='all';
+  let h=`<div class="card"><div class="etop"><div><h2 style="margin:0">📝 工作日誌</h2><p class="note">做法比照資訊室管理系統：隨手記「時間＋做了什麼」，需要後續處理的按「待追蹤」，值得留存的按「加入知識庫」，下班前按「送出」給主管審核。</p></div></div>${logNav()}</div>`;
+  const m=S.logMode;
+  if(m==='mine'&&me){const d=S.logDate;const s=logStatus(me,d);const l=logOf(me,d);const es=sortE(logEntries(l));const lv=leaveOf(me,d);const com=l&&S.lcom[l.uid+'__'+l.id];
+    const myT=allTracks().filter(t=>{const x=trk(t);return x.owner===me&&x.st==='追蹤中'});
+    h+=`<div class="card"><div class="etop"><h3 style="margin:0">${esc(nameOf(me))} 的日誌</h3><span class="pill ${s.cls}">${s.st}</span></div>${dateBar('lg-date',d,'lg-day')}</div>`;
+    h+=`<div class="card"><div class="etop"><h3 style="margin:0">⏳ 我負責的追蹤事項（${myT.length}）</h3><button class="btn sm ghost" data-act="lg-mode" data-v="tracks">看全部追蹤事項 →</button></div>${myT.length?myT.map(trackHTML).join(''):'<p class="note" style="margin-top:6px">目前沒有追蹤中的事項。日誌裡按「待追蹤」就會出現在這裡。</p>'}</div>`;
+    h+=`<div class="card">`;
+    if(lv&&!(l&&l.submitted))h+=`<div class="sub"><b>這天已登記請假</b>（${esc(byName(lv.by))} 於 ${esc(fmtTime(lv.at))} 登記），免填日誌。<button class="btn sm ghost" data-act="lv-cancel" data-role="${me}" data-d="${d}">取消請假</button></div>`;
+    if(s.st==='退回修改'&&com)h+=`<div class="sub" style="border-color:var(--crit,#c0392b)"><b>主管退回修改：</b>${esc(com.comment||'')}</div>`;
+    if(s.edit){const imp=logImportOpts(me,d);
+      h+=`<h3>新增一筆</h3><div class="bar"><input type="time" id="lgn-time" value="${esc(dirty.get('lgn-time')||nowHM())}" style="width:auto">${imp.length?`<select id="lg-imp" style="width:auto"><option value="">從今天的企劃／工作帶入…</option>${imp.map(o=>`<option value="${esc(o.v)}">${esc(o.t)}</option>`).join('')}</select>`:''}</div>
+      <textarea id="lgn-text" maxlength="1500" placeholder="例：海扶刀 FB 圖卡設計完成，已送郭院長審稿&#10;可以分行寫 1. 2. 3." style="margin-top:6px"></textarea>${photoPickHTML()}<div class="bar" style="margin-top:6px"><button class="btn" data-act="lgn-add">＋ 新增</button></div>`}
+    h+=`<h3 style="margin-top:14px">今天的紀錄（${es.length} 筆）</h3>${es.length?es.map(e=>entryHTML(l,e,{edit:s.edit,act:true})).join(''):'<p class="note">還沒有紀錄。</p>'}`;
+    if(s.edit&&es.length)h+=`<div class="actions" style="margin-top:10px"><button class="btn" data-act="lg-submit">送出 ${esc(d.slice(5))} 日誌</button><span class="note">送出後就不能修改；主管退回才能再改。打錯字請在送出前修正。</span></div>`;
+    if(!s.edit)h+=`<p class="note" style="margin-top:8px">已於 ${esc(fmtTime(l.submittedAt))} 送出${s.st==='已審核'?'，主管已審核':'，等待主管審核'}。</p>`;
+    if(com&&com.comment&&s.st!=='退回修改')h+=`<div class="sub" style="margin-top:8px"><div class="meta">主管回饋（${esc(fmtTime(com.at))}）</div><div>${esc(com.comment)}</div></div>`;
+    if(!lv&&!(l&&l.submitted))h+=`<div class="bar" style="margin-top:10px"><button class="btn sm ghost" data-act="lv-set" data-role="${me}" data-d="${d}">這天我請假（免填）</button></div>`;
+    h+=`</div>`;
+    h+=`<div class="card"><h3>幫同仁登記請假</h3><p class="note">同仁請假當天免填日誌；主管沒上班或忘記時，有上班的人可以幫忙登記。</p><div class="bar" style="margin-top:6px"><select id="lv-role" style="width:auto">${KEYS.filter(k=>k!==me).map(k=>`<option value="${k}">${esc(ROLES[k].label.slice(0,1)+' '+nameOf(k))}</option>`).join('')}</select><input type="date" id="lv-date" value="${esc(dirty.get('lv-date')||today())}" style="width:auto"><button class="btn sm" data-act="lv-other">登記請假</button></div></div>`;
+    const rec=[];for(let i=0;i<30&&rec.length<10;i++){const x=dAdd(today(),-i);if(isWorkday(x)||logOf(me,x))rec.push(x)}
+    h+=`<div class="card"><h3>我最近的日誌</h3><div class="scroll"><table><thead><tr><th>日期</th><th>筆數</th><th>狀態</th></tr></thead><tbody>${rec.map(x=>{const st=logStatus(me,x);return `<tr><td><button class="btn sm ghost" data-act="lg-goto" data-d="${x}">${esc(x)}（${wd(x)}）</button></td><td>${logEntries(logOf(me,x)).length}</td><td><span class="pill ${st.cls}">${st.st}</span></td></tr>`}).join('')}</tbody></table></div></div>`}
+  else if(m==='all'){const d=S.logView;const sts=KEYS.map(k=>logStatus(k,d));const wait=sts.filter(x=>x.st==='已送出').length;
+    h+=`<div class="card"><div class="etop"><h3 style="margin:0">大家的日誌</h3><span class="note">已審核 ${sts.filter(x=>x.st==='已審核').length}｜待審核 ${wait}｜請假 ${sts.filter(x=>x.st==='請假').length}｜未送出 ${sts.filter(x=>['未填','未送出','退回修改'].includes(x.st)).length}</span></div>${dateBar('lgv-date',d,'lgv-day')}${owner&&wait?`<div class="bar" style="margin-top:8px"><button class="btn sm" data-act="lg-revall">全部審核通過（${wait} 份）</button></div>`:''}</div>`;
+    KEYS.forEach(k=>{const l=logOf(k,d);const s=logStatus(k,d);const es=sortE(logEntries(l));const c=l&&S.lcom[l.uid+'__'+l.id];const lv=leaveOf(k,d);
+      h+=`<div class="card"><div class="etop"><h3 style="margin:0">${esc(ROLES[k].label)}｜${esc(nameOf(k))}</h3><span class="pill ${s.cls}">${s.st}${es.length?' · '+es.length+' 筆':''}</span></div>`;
+      if(lv)h+=`<p class="note">請假（${esc(byName(lv.by))} 登記）${owner?` <button class="btn sm ghost" data-act="lv-cancel" data-role="${k}" data-d="${d}">取消請假</button>`:''}</p>`;
+      h+=es.length?es.map(e=>entryHTML(l,e,{edit:false,act:owner||k===me})).join(''):(s.st==='請假'?'':'<p class="note">尚未填寫。</p>');
+      if(owner){if(l&&l.submitted&&s.st!=='退回修改'||s.st==='已審核')h+=`<div class="bar" style="margin-top:8px"><input id="lc-${k}" maxlength="300" value="${esc(c&&c.comment||'')}" placeholder="給 ${esc(nameOf(k))} 的回饋（退回時必填）" style="flex:1;min-width:200px">${s.st==='已送出'?`<button class="btn sm" data-act="lg-rev" data-role="${k}" data-v="已審核">審核通過</button>`:''}<button class="btn sm ghost" data-act="lg-rev" data-role="${k}" data-v="退回修改">退回修改</button><button class="btn sm ghost" data-act="lc-save" data-role="${k}">只存回饋</button></div>`;
+        if(!lv&&!(l&&l.submitted))h+=`<div class="bar" style="margin-top:8px"><button class="btn sm ghost" data-act="lv-set" data-role="${k}" data-d="${d}">登記請假</button></div>`}
+      else if(c&&c.comment)h+=`<p class="note" style="margin-top:6px">主管回饋：${esc(c.comment)}</p>`;
+      h+='</div>'});
+    const w0=dAdd(d,-((new Date(d+'T00:00:00').getDay()+6)%7));const days=[0,1,2,3,4].map(i=>dAdd(w0,i));
+    h+=`<div class="card"><h3>本週狀態（${esc(days.at(0).slice(5))}–${esc(days.at(-1).slice(5))}）</h3><div class="scroll"><table><thead><tr><th>人員</th>${days.map(x=>`<th>${esc(x.slice(5))}（${wd(x)}）</th>`).join('')}</tr></thead><tbody>${KEYS.map(k=>`<tr><td>${esc(ROLES[k].label.slice(0,1)+' '+nameOf(k))}</td>${days.map(x=>{if(x>today())return '<td></td>';const st=logStatus(k,x);return `<td><span class="pill ${st.cls}">${st.st}</span></td>`}).join('')}</tr>`).join('')}</tbody></table></div></div>`}
+  else if(m==='tracks'){const f=S.trkFilter||'追蹤中';const who=S.trkWho||'';const list=allTracks().filter(t=>{const s=trk(t);return (f==='全部'||s.st===f)&&(!who||s.owner===who)}).reverse();
+    h+=`<div class="card"><div class="etop"><h3 style="margin:0">📌 全部追蹤事項（${list.length}）</h3></div><div class="bar" style="margin-top:8px"><select id="lgf-st" style="width:auto">${opts(['追蹤中','已結案','全部'],f)}</select><select id="lgf-who" style="width:auto"><option value="">全部負責人</option>${KEYS.map(k=>`<option value="${k}"${who===k?' selected':''}>${esc(ROLES[k].label.slice(0,1)+' '+nameOf(k))}</option>`).join('')}</select></div>
+    ${owner?`<div class="sub" style="margin-top:10px"><b>主管交辦追蹤事項</b><textarea id="lgt-new-title" maxlength="600" placeholder="要追蹤的事項" style="margin-top:6px"></textarea><div class="bar" style="margin-top:6px"><select id="lgt-new-owner" style="width:auto">${KEYS.map(k=>`<option value="${k}">${esc(ROLES[k].label.slice(0,1)+' '+nameOf(k))}</option>`).join('')}</select><button class="btn sm" data-act="trk-new">新增並交辦</button></div></div>`:''}</div>`;
+    h+=`<div class="card">${list.length?list.map(trackHTML).join(''):'<p class="note">沒有符合的追蹤事項。</p>'}</div>`}
+  else if(m==='kb'){const q=(S.kbQ||'').trim().toLowerCase();const items=[];allLogs().forEach(l=>logEntries(l).forEach(e=>{if(e.kb&&(!q||e.text.toLowerCase().includes(q)))items.push({l,e})}));items.sort((a,b)=>(a.l.date+a.e.time)<(b.l.date+b.e.time)?1:-1);
+    h+=`<div class="card"><div class="etop"><h3 style="margin:0">📚 知識庫（${items.length}）</h3></div><p class="note">日誌裡按「加入知識庫」的做法、經驗、廠商聯絡方式等，集中在這裡給大家查。</p><input id="lgk-q" value="${esc(S.kbQ||'')}" placeholder="搜尋關鍵字，例如：廣告、Threads、審稿" style="margin-top:8px"></div>`;
+    h+=`<div class="card">${items.length?items.map(({l,e})=>`<div class="lgi"><p class="note">${esc(l.date)}（${wd(l.date)}）｜${esc(nameOf(l.role))}</p>${entryHTML(l,e,{edit:false,act:owner||l.role===me}).replace(/^<div class="lgi">/,'<div>')}</div>`).join(''):'<p class="note">還沒有資料。</p>'}</div>`}
+  else if(m==='print'){const mo=ymNow();const from=S.prFrom||mo+'-01';const to=S.prTo||today();const who=S.prWho||(me||'');
+    h+=`<div class="card"><h3>🖨 列印／下載工作日誌</h3><p class="note">一人一個檔案（HTML，可用瀏覽器或 Word 開啟後列印）。選「全部人員」會依序下載每個人各一份。</p>
+    <div class="bar" style="margin-top:8px"><select id="lgp-who" style="width:auto"><option value="">全部人員（各一檔）</option>${KEYS.map(k=>`<option value="${k}"${who===k?' selected':''}>${esc(ROLES[k].label.slice(0,1)+' '+nameOf(k))}</option>`).join('')}</select><label>從 <input type="date" id="lgp-from" value="${esc(from)}" style="width:auto"></label><label>到 <input type="date" id="lgp-to" value="${esc(to)}" style="width:auto"></label>${S.dl?'<button class="btn" data-act="lg-dl">下載</button>':'<span class="note">此畫面不支援下載，可用下方預覽直接列印。</span>'}</div></div>`;
+    const ks=who?[who]:KEYS;h+=ks.map(k=>`<div class="card"><div class="printdoc">${printBody(k,from,to)}</div></div>`).join('')}
+  el.innerHTML=h}
+function printBody(k,from,to){let h=`<h2 style="margin:0">宏其婦幼醫院　網路行銷工作日誌</h2><p>姓名：<b>${esc(nameOf(k))}</b>（${esc(ROLES[k].label)}）　期間：${esc(from)} ～ ${esc(to)}</p>`;
+  let n=0;for(let d=from;d<=to&&n<400;d=dAdd(d,1),n++){const l=logOf(k,d);const s=logStatus(k,d);if(!isWorkday(d)&&!l)continue;const es=sortE(logEntries(l));const c=l&&S.lcom[l.uid+'__'+l.id];
+    h+=`<h4 style="margin:14px 0 4px">${esc(d)}（${wd(d)}）　<span style="font-weight:400">${s.st}</span></h4>`;
+    if(es.length)h+=`<table style="width:100%;border-collapse:collapse" border="1" cellpadding="4"><thead><tr><th style="width:70px">時間</th><th>工作內容</th><th style="width:90px">追蹤</th></tr></thead><tbody>${es.map(e=>{const tk=e.track&&allTracks().find(t=>t.key===e.track);return `<tr><td>${esc(e.time||'')}</td><td style="white-space:pre-wrap">${esc(e.text)}${printPhotos(e.photos)}</td><td>${tk?'#'+tk.no+' '+trk(tk).st:''}${e.kb?' 知識庫':''}</td></tr>`}).join('')}</tbody></table>`;
+    if(c&&c.comment)h+=`<p>主管回饋：${esc(c.comment)}</p>`}
+  h+=`<p style="margin-top:24px">填寫人簽章：＿＿＿＿＿＿　　主管簽章：＿＿＿＿＿＿</p>`;return h}
+async function logDownload(){if(!S.dl){toast('此畫面不支援下載');return}const from=S.prFrom||ymNow()+'-01';const to=S.prTo||today();if(from>to){toast('起訖日期不正確');return}const ks=S.prWho?[S.prWho]:KEYS;
+  await prepPrintImages();
+  for(const k of ks){const html='<!doctype html><html><head><meta charset="utf-8"><title>工作日誌 '+esc(nameOf(k))+'</title><style>body{font-family:"Microsoft JhengHei",sans-serif;font-size:13px;margin:24px}th{background:#f2f2f2}@media print{h4{break-after:avoid}}</style></head><body>'+printBody(k,from,to)+'</body></html>';
+    try{await S.dl.save({filename:'工作日誌_'+nameOf(k)+'_'+from+'_'+to+'.html',data:html})}catch(e){if(e&&e.code==='declined')continue;toast(e&&e.code==='rate_limited'?'請稍候再下載':'下載失敗：'+((e&&e.message)||''));break}}}
+document.addEventListener('change',e=>{const t=e.target;if(!t.id)return;const okd=/^\d{4}-\d{2}-\d{2}$/.test(t.value);
+  if(t.id==='lg-date'&&okd){S.logDate=t.value;S.logEdit=null;render()}
+  else if(t.id==='lgv-date'&&okd){S.logView=t.value;render()}
+  else if(t.id==='lgf-st'){S.trkFilter=t.value;render()}else if(t.id==='lgf-who'){S.trkWho=t.value;render()}
+  else if(t.id==='lgp-who'){S.prWho=t.value;render()}else if(t.id==='lgp-from'&&okd){S.prFrom=t.value;render()}else if(t.id==='lgp-to'&&okd){S.prTo=t.value;render()}
+  else if(t.id==='lg-imp'&&t.value){const [kind,id]=t.value.split(':');const k=S.myRole;let x='';
+    if(kind==='p'){const p=(S.plans[k]||[]).find(y=>y.id===id);if(p)x=p.channel+'：'+p.title}
+    else if(kind==='t'){const y=S.tasks.find(z=>z.id===id);if(y)x=y.title}
+    else if(kind==='r'){const r=S.rotations.find(z=>z.id===id);if(r)x='活動輪值：'+r.type+(r.note?'（'+r.note+'）':'')}
+    const ta=$('lgn-text');if(ta&&x){ta.value=(ta.value?ta.value+'\n':'')+x;dirty.set('lgn-text',ta.value);ta.focus()}t.value=''}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='lgk-q'){S.kbQ=t.value;render()}});
+function renderPlan(){const el=$('pane-plan');const mine=S.myRole&&!S.isOwner;const role=mine?S.myRole:S.viewRole;const R=ROLES[role];
+  const ep=S.editPlan&&S.plans[S.myRole]?S.plans[S.myRole].find(x=>x.id===S.editPlan):null;
+  const dl=deadlineOf(S.month);
+  let h=`<div class="card"><div class="bar"><label>企劃月份 <input type="month" id="sel-month" value="${esc(S.month)}"></label>${!mine?`<label>檢視 <select id="sel-role"><option value="PENDING"${role==='PENDING'?' selected':''}>待審核（A／B／C 全部）</option>${KEYS.map(k=>`<option value="${k}"${k===role?' selected':''}>${ROLES[k].label}｜${esc(nameOf(k))}</option>`).join('')}</select></label>`:''}<span class="note">提交期限：${esc(dl)}（${dlOverride(S.month)?'主管指定':'前一個月 20 日'}）</span></div></div>`;
+  h+=directionCard(S.month);
+  if(!mine&&S.realOwner&&!S.preview)h+=`<div class="card bar" style="justify-content:space-between"><div><h3>小編的新增企劃表單在哪裡？</h3><p class="note">主管畫面不顯示新增表單。按右邊按鈕，就能看到小編登入後的畫面與表單（只能看、不會存檔）。</p></div><button class="btn" data-act="start-preview">預覽小編畫面</button></div>`;
+  if(mine)h+=aiCard();
+  if(mine){const sub=S.months[role][S.month];
+    h+=`<div class="card"><h2>${ep?'修改企劃':'新增 '+esc(S.month)+' 企劃'}</h2><div class="grid">
+    <label class="f">企劃月份<input type="month" id="p-month" value="${esc(ep?ep.month:S.month)}"></label>
+    <label class="f">預計發布日<input type="date" id="p-date" value="${esc(ep?ep.date:S.month+'-05')}"></label>
+    <label class="f">平台<select id="p-channel">${(()=>{const names=chOf(role).map(c=>c.name);if(ep&&ep.channel&&!names.includes(ep.channel))names.push(ep.channel);return opts(names,ep?ep.channel:names[0])})()}</select></label>
+    <label class="f">內容形式<select id="p-format">${opts(FORMATS,ep?ep.format:'圖文')}</select></label>
+    <label class="f full">主題／標題<input id="p-title" maxlength="120" value="${esc(ep?ep.title:'')}" placeholder="例：海扶刀術後多久可以運動？"></label>
+    <label class="f">目標受眾<input id="p-aud" maxlength="300" value="${esc(ep?ep.audience:'')}" placeholder="例：30–45 歲有子宮肌瘤困擾的女性"></label>
+    <label class="f">審稿人<input id="p-rev" maxlength="80" value="${esc(ep?ep.reviewer:'')}" placeholder="例：吳加仁醫師／不需醫師審稿"></label>
+    <label class="f full">企劃目的<textarea id="p-goal" maxlength="500" placeholder="希望帶來分享、觀看、追蹤或諮詢？">${esc(ep?ep.goal:'')}</textarea></label>
+    <label class="f full">為何選這個題目<textarea id="p-reason" maxlength="500" placeholder="時事、門診常見問題、後台數據、醫師需求…">${esc(ep?ep.reason:'')}</textarea></label>
+    <label class="f full">核心構想<textarea id="p-idea" maxlength="1500" placeholder="切入角度、素材來源、拍攝或圖卡安排">${esc(ep?ep.idea:'')}</textarea></label>
+    <label class="f full">預期成效<input id="p-exp" maxlength="300" value="${esc(ep?ep.expected:'')}" placeholder="例：觸及高於上月同類貼文平均"></label>
+    </div><div class="actions" style="margin-top:12px">${ep?'<button class="btn ghost" data-act="cancel-edit">取消修改</button>':''}<button class="btn" data-act="save-plan">${ep?'儲存修改':'新增企劃'}</button></div>
+    <p class="note" style="margin-top:8px">已核定的企劃修改後會變回「待重審」。</p></div>`;
+    h+=`<div class="card bar" style="justify-content:space-between"><div><h3>提交 ${esc(S.month)} 企劃給主管</h3><p class="note">${sub?'第一次提交：'+esc(fmtTime(sub.firstSubmittedAt))+'；最後提交：'+esc(fmtTime(sub.lastSubmittedAt)):'企劃都排好後按提交，系統以第一次提交時間判斷是否準時。'}</p></div><button class="btn" data-act="submit-month">${sub?'再次提交（補充後）':'提交企劃'}</button></div>`}
+  if(role==='PENDING'){const q=KEYS.flatMap(k=>S.plans[k].filter(p=>p.month===S.month&&['待審核','已修改，待重審'].includes(planStatus(k,p).t)).map(p=>({k,p}))).sort((a,b)=>a.p.date.localeCompare(b.p.date));
+    h+=`<div class="card"><div class="etop" style="margin-bottom:10px"><h2>${esc(S.month)} 待審核企劃（${q.length}）</h2><span class="note">逐篇核定；核定或退修後即從此清單移除</span></div><div class="entries">${q.length?q.map(x=>planCard(x.k,x.p,false,true)).join(''):'<div class="empty">目前沒有待審核的企劃。</div>'}</div></div>`;
+    el.innerHTML=h;return}
+  const list=S.plans[role].filter(p=>p.month===S.month).sort((a,b)=>a.date.localeCompare(b.date));
+  const s=roleStats(role,S.month);
+  h+=`<div class="card"><div class="etop" style="margin-bottom:10px"><h2>${esc(ROLES[role].label)}｜${esc(nameOf(role))} 的 ${esc(S.month)} 企劃（${list.length}）</h2><span class="pill ${s.submit.c}">${esc(s.submit.t)}</span></div>
+  <div class="entries">${list.length?list.map(p=>planCard(role,p,mine)).join(''):'<div class="empty">這個月份還沒有企劃。</div>'}</div></div>`;
+  el.innerHTML=h}
+
+function taskCard(t){const x=taskState(t);const mine=S.myRole===t.owner&&!S.isOwner;const pr=x.pr;
+  const flagPill=x.flag?`<span class="pill ${x.flag==='準時'?'p-ok':x.flag==='逾期'?'p-crit':'p-warn'}">${x.flag}</span>`:'';
+  let h=`<article class="entry"><div class="etop"><div><strong>${esc(t.title)}</strong><div class="meta">${esc(ROLES[t.owner].label)}｜${esc(nameOf(t.owner))} · ${esc(t.type)} · ${esc(t.prio)}${t.source?' · 需求來源：'+esc(t.source):''}</div></div><div class="bar" style="gap:6px"><span class="pill p-info">${esc(x.st)}</span>${flagPill}</div></div>
+  <dl class="kv"><dt>原定期限</dt><dd>${esc(t.dueOriginal)}</dd>${t.dueApproved?`<dt>核准新期限</dt><dd>${esc(t.dueApproved)}（${esc(t.extensionReason)}）</dd>`:''}${pr.doneDate?`<dt>完成日</dt><dd>${esc(pr.doneDate)}</dd>`:''}${t.notes?`<dt>說明</dt><dd>${esc(t.notes)}</dd>`:''}${pr.blocker?`<dt>阻礙</dt><dd>${esc(pr.blocker)}</dd>`:''}${pr.extDate?`<dt>申請延期</dt><dd>${esc(pr.extDate)}：${esc(pr.extReason)}</dd>`:''}</dl>`;
+  if(mine)h+=`<div class="sub"><div class="grid"><label class="f">狀態<select id="pg-s-${esc(t.id)}">${opts(PSTATUS,x.st)}</select></label><label class="f">阻礙說明 <small>卡關時必填</small><input id="pg-b-${esc(t.id)}" maxlength="500" value="${esc(pr.blocker||'')}" placeholder="例：等醫師審稿"></label><label class="f">申請延期到<input type="date" id="pg-ed-${esc(t.id)}" value="${esc(pr.extDate||'')}"></label><label class="f">延期原因<input id="pg-er-${esc(t.id)}" maxlength="300" value="${esc(pr.extReason||'')}" placeholder="例：主管核准插單"></label></div><div class="actions"><button class="btn sm" data-act="save-progress" data-id="${esc(t.id)}">更新進度</button></div></div>`;
+  if(S.isOwner)h+=`<div class="sub"><div class="grid"><label class="f">核准新期限<input type="date" id="ex-d-${esc(t.id)}" value="${esc(t.dueApproved||pr.extDate||'')}"></label><label class="f">核准原因<input id="ex-r-${esc(t.id)}" maxlength="300" value="${esc(t.extensionReason||pr.extReason||'')}" placeholder="例：核准插單，原工作順延"></label></div><div class="actions"><button class="btn sm ghost" data-act="approve-ext" data-id="${esc(t.id)}">核准延期</button></div></div>`;
+  const hs=[...(t.history||[]).map(e=>({...e,who:'主管'})),...(pr.history||[]).map(e=>({...e,who:ROLES[t.owner].label}))].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  if(hs.length)h+=`<details><summary class="note">異動紀錄（${hs.length}）</summary><div class="meta" style="margin-top:6px">${hs.map(e=>esc(fmtTime(e.at))+' '+esc(e.who)+'：'+esc(e.what)).join('<br>')}</div></details>`;
+  return h+'</article>'}
+
+const VFORMATS=['Reels／短影音','長影音'];
+function videoState(role,m){const v=S.videos[role][m]||{};const vp=S.plans[role].filter(p=>p.month===m&&VFORMATS.includes(p.format)).length;
+  const items=Array.isArray(v.items)?v.items:[];const dl=m+'-25';const required=!!v.made||vp>0;
+  let st;if(!required)st={t:'本月無影片，不需交付',c:'p-mute'};
+  else if(items.length){const first=items.map(i=>i.date).sort()[0];st=first<=dl?{t:'已交付 '+items.length+' 支',c:'p-ok'}:{t:'逾期交付（'+first+'）',c:'p-warn'}}
+  else st=today()>dl?{t:'未交付（已過 25 日）',c:'p-crit'}:{t:'待交付（期限 '+dl+'）',c:'p-info'};
+  return{v,vp,items,dl,required,st}}
+function videoTable(m){return `<div class="scroll"><table><thead><tr><th>人員</th><th>本月有做影片</th><th>影片類企劃</th><th>交付狀態</th><th>交付內容</th></tr></thead><tbody>${KEYS.map(k=>{const x=videoState(k,m);return `<tr><td><b>${ROLES[k].label}</b>｜${esc(nameOf(k))}</td><td>${x.v.made?'是':'否'}</td><td>${x.vp}</td><td><span class="pill ${x.st.c}">${esc(x.st.t)}</span></td><td style="white-space:normal">${x.items.map(i=>esc(i.date)+' '+esc(i.title)).join('<br>')||'—'}</td></tr>`}).join('')}</tbody></table></div><p class="note" style="margin-top:8px">規則（已確認）：當月有做影片的人，每月 25 日前各至少交 1 支適合院內播放的影片給昱歡；沒做影片的人當月不用交。小編勾選「本月有做影片」，或當月企劃有短影音／長影音，就視為需要交付。</p>`}
+function videoCard(){const m=S.vmonth;const mine=S.myRole&&!S.isOwner;let h=`<div class="card"><div class="etop" style="margin-bottom:10px"><h2>院內影片交付（昱歡）</h2><label class="bar" style="font-size:13px;font-weight:700">月份 <input type="month" id="sel-vmonth" value="${esc(m)}" style="width:auto"></label></div>`;
+  if(mine){const x=videoState(S.myRole,m);
+    h+=`<div class="sub" style="margin-bottom:12px"><div class="etop"><label class="bar" style="font-size:14px;font-weight:700"><input type="checkbox" id="vm-made" style="width:auto;min-height:0"${x.v.made?' checked':''}> ${esc(m)} 我有製作影片</label><span class="pill ${x.st.c}">${esc(x.st.t)}</span></div>
+    ${x.items.length?`<div class="entries">${x.items.map((i,n)=>`<div class="etop"><span>${esc(i.date)}　${esc(i.title)}</span><button class="btn sm ghost" data-act="del-video" data-i="${n}">移除</button></div>`).join('')}</div>`:''}
+    <div class="grid"><label class="f">已交給昱歡的影片<input id="v-title" maxlength="120" placeholder="例：海扶刀衛教 60 秒版"></label><label class="f">交付日<input type="date" id="v-date" value="${esc(today())}"></label></div><div class="actions"><button class="btn sm" data-act="add-video">登記交付</button></div></div>`}
+  return h+videoTable(m)+'</div>'}
+async function saveVideo(patch,clr){const m=S.vmonth;const x=videoState(S.myRole,m);const now=new Date().toISOString();
+  await guard(()=>S.db.doc('staff/'+S.myId+'/videos/'+S.myRole+'_'+m).set({role:S.myRole,month:m,made:!!x.v.made,items:x.items,...patch,updatedAt:now}).then(()=>{if(clr)clearDirty(clr)}),'已更新院內影片交付')}
+/* ---------- 回覆輪值與客訴轉交 ---------- */
+const RD_DEFAULT=[{id:'mailbox',name:'院長信箱'},{id:'review',name:'Google 評論、平台回覆'}];
+function rDuties(){const c=S.replyCfg||{};const arr=Array.isArray(c.duties)?c.duties:[];return RD_DEFAULT.map(d=>{const x=arr.find(y=>y&&y.id===d.id)||{};const mem=Array.isArray(x.members)?x.members.filter(k=>KEYS.includes(k)):[];return{id:d.id,name:d.name,members:mem.length?mem:['B','C'].filter(k=>KEYS.includes(k)),assign:x.assign&&typeof x.assign==='object'?x.assign:{}}})}
+function replyMembers(){return [...new Set(rDuties().flatMap(d=>d.members))]}
+const memLabel=ks=>ks.join('／');const CSRC=['院長信箱','Google 評論','FB 訊息','IG 訊息','Threads','其他'];const CST=['待處理','處理中','已轉權責單位','已結案'];
+const ymNow=()=>ymd(new Date()).slice(0,7);const ymAdd=(m,n)=>{const [y,mm]=m.split('-').map(Number);const d=new Date(y,mm-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+function dutyWho(d,m){const v=d.assign[m];return KEYS.includes(v)?v:null}
+function dutySuggest(d,m){const ms=d.members;for(let i=1;i<=24;i++){const w=dutyWho(d,ymAdd(m,-i));if(w){const j=ms.indexOf(w);return j<0?ms.at(0):ms.at((j+i)%ms.length)}}return ms.at(0)}
+function myDutiesThisMonth(k){const m=ymNow();return rDuties().filter(d=>dutyWho(d,m)===k).map(d=>d.name)}
+function cKey(x){return x.uid+'__'+x.r.id}
+function complaintList(){const out=[];KEYS.forEach(k=>S.complaints[k].forEach(r=>{const uid=S.roles[k];const x={k,r,uid};x.st=S.cstatus[uid+'__'+r.id]||null;out.push(x)}));return out.sort((a,b)=>String(b.r.createdAt).localeCompare(String(a.r.createdAt)))}
+function dutyBar(){const m=ymNow();const me=S.myRole&&!S.isOwner?S.myRole:null;const ds=rDuties();const mine=me?myDutiesThisMonth(me):[];
+  const parts=ds.map(d=>{const w=dutyWho(d,m);return `${esc(d.name)}：<b>${w?esc(ROLES[w].label.slice(0,1)+' '+nameOf(w)):'未設定'}</b>`}).join('　｜　');
+  return `<div class="banner ${mine.length?'warn':'info'}"><span>${esc(String(Number(m.slice(5))))} 月值班　${parts}</span>${mine.length?`　<span class="pill p-warn">這個月輪到你：${esc(mine.join('、'))}</span>`:''}</div>`}
+async function replySave(){const c=S.replyCfg||{};const months=[0,1,2,3,4,5].map(i=>ymAdd(ymNow(),i));const now=new Date().toISOString();const changes=[];
+  const duties=rDuties().map(d=>{const assign={...d.assign};months.forEach(m=>{const v=($('rp-'+d.id+'-'+m)||{}).value||'';const old=assign[m]||'';if(v!==old)changes.push(d.name+' '+m+'：'+(old?ROLES[old].label:'未設定')+' → '+(v?ROLES[v].label:'未設定'));if(KEYS.includes(v))assign[m]=v;else delete assign[m]});
+    const members=KEYS.filter(k=>{const e=$('rp-mem-'+d.id+'-'+k);return e?e.checked:d.members.includes(k)});if(members.join()!==d.members.join())changes.push(d.name+' 參與者改為 '+members.join('、'));return{id:d.id,members,assign}});
+  if(duties.some(d=>!d.members.length)){toast('每項值班至少要有一位小編');return}if(!changes.length){toast('沒有變更');return}
+  await guard(async()=>{await S.db.doc('config/replyDuty').set({duties,updatedAt:now,history:hist(c.history,{at:now,what:'主管設定：'+changes.join('；')})});clearDirty(/^rp-/)},'值班設定已儲存')}
+async function complaintAdd(){if(!S.myRole)return;const g=id=>($(id)||{}).value||'';const v={date:g('cp-date'),source:g('cp-src'),link:clip(g('cp-link'),300),summary:clip(g('cp-sum'),500)};
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v.date)){toast('請填寫日期');return}if(!CSRC.includes(v.source))v.source='其他';if(!v.summary){toast('請寫簡述');return}
+  await guard(async()=>{await S.db.collection('staff/'+S.myId+'/complaints').add({...v,role:S.myRole,createdAt:new Date().toISOString()});clearDirty(/^cp-/);['cp-link','cp-sum'].forEach(id=>{const e=$(id);if(e)e.value=''})},'已轉交給 '+nameOf('A'))}
+async function complaintStatus(key){const x=complaintList().find(z=>cKey(z)===key);if(!x||S.myRole!=='A')return;const status=($('cs-s-'+key)||{}).value;const note=clip(($('cs-n-'+key)||{}).value,500);if(!CST.includes(status))return;
+  const prev=x.st||{};if(status===(prev.status||'待處理')&&note===(prev.note||'')){toast('沒有變更');return}const now=new Date().toISOString();
+  await guard(async()=>{await S.db.doc('staff/'+S.myId+'/cstatus/'+key).set({status,note,updatedAt:now,history:hist(prev.history,{at:now,what:'狀態→'+status+(note?'：'+note:'')})});dirty.delete('cs-s-'+key);dirty.delete('cs-n-'+key)},'已更新處理狀態')}
+function complaintCard(){const me=S.myRole&&!S.isOwner?S.myRole:null;const list=complaintList();let h=`<div class="card"><h2>客訴轉交</h2><p class="note">${esc(memLabel(replyMembers()))} 在院長信箱、Google 評論或社群訊息看到客訴，在這裡登記轉交給 ${esc(nameOf('A'))}（A）處理。涉及醫療爭議或病安事件依院內程序轉交權責單位。<b>不要寫病患姓名、病歷號、電話等個資，只寫位置與簡述。</b></p>`;
+  if(replyMembers().includes(me))h+=`<div class="sub" style="margin-top:10px"><div class="grid"><label class="f">發現日期<input type="date" id="cp-date" value="${esc(today())}"></label><label class="f">來源<select id="cp-src">${opts(CSRC,'院長信箱')}</select></label><label class="f full">位置或連結<input id="cp-link" maxlength="300" placeholder="例：Google 評論 11/5 一星評論、院長信箱第 12 封"></label><label class="f full">簡述<textarea id="cp-sum" maxlength="500" placeholder="例：反映掛號等候過久，語氣激動，希望院方回覆"></textarea></label></div><div class="actions"><button class="btn" data-act="cp-add">轉交給${esc(nameOf('A'))}</button></div></div>`;
+  h+=list.length?`<div class="entries" style="margin-top:12px">${list.map(x=>{const key=cKey(x);const st=x.st&&x.st.status||'待處理';const c=st==='已結案'?'p-ok':st==='待處理'?'p-crit':'p-warn';
+    let e=`<article class="entry"><div class="etop"><div><strong>${esc(x.r.date)}　${esc(x.r.source)}</strong><div class="meta">${esc(ROLES[x.k].label)}｜${esc(nameOf(x.k))} 轉交 · ${esc(fmtTime(x.r.createdAt))}</div></div><span class="pill ${c}">${esc(st)}</span></div><dl class="kv">${x.r.link?`<dt>位置</dt><dd>${esc(x.r.link)}</dd>`:''}<dt>簡述</dt><dd>${esc(x.r.summary)}</dd>${x.st&&x.st.note?`<dt>處理說明</dt><dd>${esc(x.st.note)}</dd>`:''}</dl>`;
+    if(me==='A')e+=`<div class="sub"><div class="grid"><label class="f">處理狀態<select id="cs-s-${esc(key)}">${opts(CST,st)}</select></label><label class="f">處理說明<input id="cs-n-${esc(key)}" maxlength="500" value="${esc(x.st&&x.st.note||'')}"></label></div><div class="actions"><button class="btn sm" data-act="cs-save" data-id="${esc(key)}">更新</button></div></div>`;
+    const hs=(x.st&&x.st.history||[]).slice().reverse();if(hs.length)e+=`<details><summary class="note">處理紀錄（${hs.length}）</summary><div class="meta" style="margin-top:6px">${hs.map(z=>esc(fmtTime(z.at))+'　'+esc(z.what)).join('<br>')}</div></details>`;
+    return e+'</article>'}).join('')}</div>`:'<div class="empty" style="margin-top:10px">目前沒有轉交的客訴。</div>';
+  return h+'</div>'}
+/* ---------- 行銷會議（小會／大會）輪值 ---------- */
+const MT_DEFAULT=[{id:'small',name:'行銷小會'},{id:'big',name:'行銷大會'}];
+function mCfg(){const c=S.meetCfg||{};const mem=Array.isArray(c.members)?c.members.filter(k=>KEYS.includes(k)):[];const members=mem.length?mem:BASE_KEYS.filter(k=>KEYS.includes(k));const as=c.assign&&typeof c.assign==='object'?c.assign:{};
+  return{members,types:MT_DEFAULT.map(t=>({...t,members,assign:as[t.id]&&typeof as[t.id]==='object'?as[t.id]:{}}))}}
+const meetTimes=()=>Object.values(S.meetTimesBy).flat();
+function meetTime(tid,m){return meetTimes().filter(x=>x.type===tid&&x.month===m).sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt))).at(0)||null}
+const fmtDT=v=>v?String(v).replace('T',' '):'';
+function meetSwapList(){const out=[];KEYS.forEach(k=>(S.meetSwaps[k]||[]).forEach(r=>{const uid=S.roles[k];out.push({k,r,uid,d:S.mdec[uid+'__'+r.id]})}));return out.sort((a,b)=>String(b.r.createdAt).localeCompare(String(a.r.createdAt)))}
+async function meetCfgSave(){const c=S.meetCfg||{};const cfg=mCfg();const months=[0,1,2,3,4,5].map(i=>ymAdd(ymNow(),i));const now=new Date().toISOString();const changes=[];const assign={};
+  cfg.types.forEach(t=>{const a={...t.assign};months.forEach(m=>{const v=($('mt-'+t.id+'-'+m)||{}).value||'';const old=a[m]||'';if(v!==old)changes.push(t.name+' '+m+'：'+(old?ROLES[old].label:'未設定')+' → '+(v?ROLES[v].label:'未設定'));if(KEYS.includes(v))a[m]=v;else delete a[m]});assign[t.id]=a});
+  const members=KEYS.filter(k=>{const e=$('mt-mem-'+k);return e?e.checked:cfg.members.includes(k)});if(!members.length){toast('至少要有一位小編參與');return}if(members.join()!==cfg.members.join())changes.push('參與者改為 '+members.join('、'));
+  if(!changes.length){toast('沒有變更');return}
+  await guard(async()=>{await S.db.doc('config/meetings').set({members,assign,updatedAt:now,history:hist(c.history,{at:now,what:'主管設定：'+changes.join('；')})});clearDirty(/^mt-/)},'會議輪值已儲存')}
+async function meetTimeSave(key){const [tid,m]=key.split('_');const t=mCfg().types.find(x=>x.id===tid);if(!t||!S.myRole)return;if(t.assign[m]!==S.myRole){toast('這次不是你負責');return}
+  const dt=($('mtime-dt-'+key)||{}).value||'';const place=clip(($('mtime-pl-'+key)||{}).value,80);const note=clip(($('mtime-no-'+key)||{}).value,300);if(!dt){toast('請填寫開會時間');return}
+  const prev=meetTimes().find(x=>x.id===key&&x.role===S.myRole)||{};const now=new Date().toISOString();
+  await guard(async()=>{await S.db.doc('staff/'+S.myId+'/meetTimes/'+key).set({role:S.myRole,type:tid,month:m,datetime:dt,place,note,updatedAt:now,history:hist(prev.history,{at:now,what:ROLES[S.myRole].label+' 填寫：'+fmtDT(dt)+(place?'，'+place:'')})});clearDirty(new RegExp('^mtime-(dt|pl|no)-'+key+'$'))},'已儲存'+t.name+'時間')}
+async function meetSwapSubmit(key){const [tid,m]=key.split('_');const t=mCfg().types.find(x=>x.id===tid);if(!t||!S.myRole)return;const to=($('msw-to-'+key)||{}).value||'';const why=clip(($('msw-why-'+key)||{}).value,200);if(!why){toast('請寫申請原因');return}
+  await guard(async()=>{await S.db.collection('staff/'+S.myId+'/meetSwaps').add({role:S.myRole,type:tid,month:m,label:m+' '+t.name,to:KEYS.includes(to)?to:'',reason:why,createdAt:new Date().toISOString()});S.meetReqFor=null;clearDirty(/^msw-/)},'已送出更換申請，等待主管同意')}
+async function meetSwapDecide(k,cid,decision){const x=meetSwapList().find(z=>z.k===k&&z.r.id===cid);if(!x||x.d)return;const comment=clip(($('msd-'+k+'-'+cid)||{}).value,200);const to=($('msd-to-'+k+'-'+cid)||{}).value;
+  if(decision==='不同意'&&!comment){toast('不同意請寫原因');return}const cfg=mCfg();const t=cfg.types.find(y=>y.id===x.r.type);if(decision==='同意'&&(!t||!KEYS.includes(to))){toast('請選擇改由誰負責');return}
+  await guard(async()=>{const now=new Date().toISOString();if(decision==='同意'){const c=S.meetCfg||{};const assign={};cfg.types.forEach(y=>assign[y.id]={...y.assign});const old=assign[t.id][x.r.month]||'';assign[t.id][x.r.month]=to;
+      await S.db.doc('config/meetings').set({members:cfg.members,assign,updatedAt:now,history:hist(c.history,{at:now,what:'核准 '+ROLES[k].label+' 更換申請：'+x.r.label+' '+(old?ROLES[old].label:'未設定')+' → '+ROLES[to].label+'（原因：'+(x.r.reason||'')+'）'})})}
+    await S.db.doc('meetDecisions/'+x.uid+'__'+cid).set({decision,comment,to:decision==='同意'?to:'',at:now});dirty.delete('msd-'+k+'-'+cid)},decision==='同意'?'已同意更換':'已回覆不同意')}
+function meetingCard(){const cfg=mCfg();const owner=S.isOwner;const me=S.myRole&&!S.isOwner?S.myRole:null;const months=[0,1,2,3,4,5].map(i=>ymAdd(ymNow(),i));const sw=meetSwapList();const c=S.meetCfg||{};
+  let h=`<div class="card"><h2>行銷會議輪值</h2><p class="note">每月的行銷小會與行銷大會由 ${esc(cfg.members.map(k=>ROLES[k].label.slice(0,1)).join('、'))} 輪流負責，主管指定每月負責人。輪到的人填寫開會時間；要換人請按「申請更換」，主管同意後才會更換。</p>
+  <div class="scroll" style="margin-top:8px"><table><thead><tr><th>月份</th>${cfg.types.map(t=>`<th>${esc(t.name)}</th>`).join('')}</tr></thead><tbody>${months.map(m=>`<tr><td>${esc(m)}${m===ymNow()?'（本月）':''}</td>${cfg.types.map(t=>{const w=KEYS.includes(t.assign[m])?t.assign[m]:null;const mt=meetTime(t.id,m);const tm=mt?`<div class="note">${esc(fmtDT(mt.datetime))}${mt.place?' · '+esc(mt.place):''}</div>`:'';
+    if(owner){const sg=dutySuggest({members:cfg.members,assign:t.assign},m);return `<td><select id="mt-${t.id}-${m}" style="width:auto"><option value="">未設定${w?'':'（建議 '+esc(ROLES[sg].label.slice(0,1))+'）'}</option>${cfg.members.map(k=>`<option value="${k}"${w===k?' selected':''}>${esc(ROLES[k].label.slice(0,1)+' '+nameOf(k))}</option>`).join('')}</select>${tm}</td>`}
+    return `<td${w&&w===me?' style="background:var(--accent-soft)"':''}>${w?esc(ROLES[w].label.slice(0,1)+' '+nameOf(w)):'<span class="note">未設定</span>'}${w&&w===me?' <span class="pill p-info">我</span>':''}${tm||(w?'<div class="note">尚未填時間</div>':'')}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`;
+  if(me){const mine=[];months.forEach(m=>cfg.types.forEach(t=>{if(t.assign[m]===me)mine.push({t,m,key:t.id+'_'+m})}));
+    if(mine.length)h+=`<h3 style="margin-top:14px">我負責的會議</h3><div class="entries">${mine.map(({t,m,key})=>{const mt=meetTime(t.id,m)||{};const pend=sw.find(x=>x.k===me&&x.r.type===t.id&&x.r.month===m&&!x.d);
+      let e=`<article class="entry" style="border:2px solid var(--accent)"><div class="etop"><strong>${esc(m)}　${esc(t.name)}</strong>${pend?'<span class="pill p-warn">更換申請中</span>':mt.datetime?'<span class="pill p-ok">已填時間</span>':'<span class="pill p-warn">請填時間</span>'}</div>
+      <div class="grid"><label class="f">開會時間<input type="datetime-local" id="mtime-dt-${key}" value="${esc(mt.datetime||'')}"></label><label class="f">地點<input id="mtime-pl-${key}" maxlength="80" value="${esc(mt.place||'')}" placeholder="例：3 樓會議室"></label><label class="f full">備註<input id="mtime-no-${key}" maxlength="300" value="${esc(mt.note||'')}" placeholder="例：議程、需準備資料"></label></div>
+      <div class="actions">${pend?'':`<button class="btn sm ghost" data-act="mswap-open" data-id="${key}">申請更換</button>`}<button class="btn sm" data-act="mtime-save" data-id="${key}">儲存時間</button></div>`;
+      if(S.meetReqFor===key&&!pend)e+=`<div class="sub"><div class="grid"><label class="f">想換給<select id="msw-to-${key}"><option value="">請主管安排</option>${cfg.members.filter(k=>k!==me).map(k=>`<option value="${k}">${esc(ROLES[k].label.slice(0,1)+' '+nameOf(k))}</option>`).join('')}</select></label><label class="f">原因<input id="msw-why-${key}" maxlength="200" placeholder="例：當週請假"></label></div><div class="actions"><button class="btn sm ghost" data-act="mswap-close">取消</button><button class="btn sm" data-act="mswap-submit" data-id="${key}">送出申請</button></div></div>`;
+      const hs=(mt.history||[]).slice().reverse();if(hs.length)e+=`<details><summary class="note">紀錄（${hs.length}）</summary><div class="meta" style="margin-top:6px">${hs.map(z=>esc(fmtTime(z.at))+'　'+esc(z.what)).join('<br>')}</div></details>`;
+      return e+'</article>'}).join('')}</div>`;
+    const my=sw.filter(x=>x.k===me);if(my.length)h+=`<div class="sub" style="margin-top:10px"><h3>我的更換申請</h3>${my.map(x=>`<div class="etop"><span>${esc(x.r.label)}：${esc(x.r.reason)}</span><span class="bar" style="gap:6px"><span class="pill ${!x.d?'p-info':x.d.decision==='同意'?'p-ok':'p-crit'}">${!x.d?'待主管審核':x.d.decision==='同意'?'已同意，改由 '+esc(ROLES[x.d.to]?ROLES[x.d.to].label:''):'不同意'+(x.d.comment?'：'+esc(x.d.comment):'')}</span>${!x.d?`<button class="btn sm ghost" data-act="mswap-cancel" data-id="${esc(x.r.id)}">撤回</button>`:''}</span></div>`).join('')}</div>`}
+  if(owner){const pend=sw.filter(x=>!x.d);
+    if(pend.length)h+=`<div class="sub" style="margin-top:12px"><h3>待審核的更換申請（${pend.length}）</h3>${pend.map(x=>`<div class="entry"><div class="etop"><strong>${esc(x.r.label)}</strong><span class="meta">${esc(ROLES[x.k].label)}｜${esc(fmtTime(x.r.createdAt))}</span></div><div class="meta">原因：${esc(x.r.reason)}${x.r.to?'　希望換給：'+esc(ROLES[x.r.to].label):''}</div><div class="grid"><label class="f">改由<select id="msd-to-${x.k}-${esc(x.r.id)}">${cfg.members.filter(k=>k!==x.k).map(k=>`<option value="${k}"${k===x.r.to?' selected':''}>${esc(ROLES[k].label.slice(0,1)+' '+nameOf(k))}</option>`).join('')}</select></label><label class="f">主管意見 <small>不同意必填</small><input id="msd-${x.k}-${esc(x.r.id)}" maxlength="200"></label></div><div class="actions"><button class="btn sm crit" data-act="mswap-decide" data-role="${x.k}" data-id="${esc(x.r.id)}" data-d="不同意">不同意</button><button class="btn sm ok" data-act="mswap-decide" data-role="${x.k}" data-id="${esc(x.r.id)}" data-d="同意">同意更換</button></div></div>`).join('')}</div>`;
+    h+=`<details style="margin-top:8px"><summary class="note">參與輪值的小編</summary><div class="sub bar" style="margin-top:6px">${KEYS.map(k=>`<label style="font-weight:400;font-size:13px"><input type="checkbox" id="mt-mem-${k}" style="width:auto;min-height:0"${cfg.members.includes(k)?' checked':''}> ${esc(ROLES[k].label.slice(0,1)+' '+nameOf(k))}</label>`).join('')}</div></details><div class="actions" style="margin-top:8px"><button class="btn sm" data-act="mt-save">儲存會議輪值</button></div>`}
+  const hs=(c.history||[]).slice().reverse();if(hs.length)h+=`<details style="margin-top:8px"><summary class="note">設定與更換紀錄（${hs.length}）</summary><div class="meta" style="margin-top:6px">${hs.map(e=>esc(fmtTime(e.at))+'　'+esc(e.what)).join('<br>')}</div></details>`;
+  return h+'</div>'}
+function replyCard(){const months=[0,1,2,3,4,5].map(i=>ymAdd(ymNow(),i));const owner=S.isOwner;const c=S.replyCfg||{};const ds=rDuties();
+  let h=`<div class="card"><h2>每月值班</h2><p class="note">院長信箱、Google 評論與平台回覆分成兩項值班，由主管按月指定負責人。${HIDE_VC?'':'看到客訴時，在「工作追蹤」轉交給 '+esc(nameOf('A'))+'。'}</p><div class="scroll" style="margin-top:8px"><table><thead><tr><th>月份</th>${ds.map(d=>`<th>${esc(d.name)}</th>`).join('')}</tr></thead><tbody>${months.map(m=>`<tr><td>${esc(m)}${m===ymNow()?'（本月）':''}</td>${ds.map(d=>{const w=dutyWho(d,m);
+    if(!owner)return `<td>${w?esc(ROLES[w].label.slice(0,1)+' '+nameOf(w)):'<span class="note">未設定</span>'}</td>`;const sg=dutySuggest(d,m);
+    return `<td><select id="rp-${d.id}-${m}" style="width:auto"><option value="">未設定${w?'':'（建議 '+esc(ROLES[sg].label.slice(0,1))+'）'}</option>${d.members.map(k=>`<option value="${k}"${w===k?' selected':''}>${esc(ROLES[k].label.slice(0,1)+' '+nameOf(k))}</option>`).join('')}</select></td>`}).join('')}</tr>`).join('')}</tbody></table></div>`;
+  if(owner)h+=`<details style="margin-top:8px"><summary class="note">參與值班的小編</summary><div class="sub" style="margin-top:6px">${ds.map(d=>`<div class="bar"><b style="min-width:140px">${esc(d.name)}</b>${KEYS.map(k=>`<label style="font-weight:400;font-size:13px"><input type="checkbox" id="rp-mem-${d.id}-${k}" style="width:auto;min-height:0"${d.members.includes(k)?' checked':''}> ${esc(ROLES[k].label.slice(0,1)+' '+nameOf(k))}</label>`).join('')}</div>`).join('')}</div></details><div class="actions" style="margin-top:8px"><button class="btn sm" data-act="rp-save">儲存值班</button></div>`;
+  const hs=(c.history||[]).slice().reverse();if(hs.length)h+=`<details style="margin-top:8px"><summary class="note">設定紀錄（${hs.length}）</summary><div class="meta" style="margin-top:6px">${hs.map(e=>esc(fmtTime(e.at))+'　'+esc(e.what)).join('<br>')}</div></details>`;
+  return h+'</div>'}
+function renderTask(){const el=$('pane-task');let h='';
+  if(S.isOwner)h+=`<details class="card" open><summary style="cursor:pointer"><h2 style="display:inline">指派新工作</h2></summary><p class="note" style="margin-bottom:10px">醫師或單位的新需求，由資訊組長在這裡統一登記、排優先順序、指派。</p><div class="grid">
+    <label class="f full">工作名稱<input id="t-title" maxlength="120" placeholder="例：醫師節賀卡圖卡"></label>
+    <label class="f">負責人<select id="t-owner">${KEYS.map(k=>`<option value="${k}">${ROLES[k].label}｜${esc(nameOf(k))}</option>`).join('')}</select></label>
+    <label class="f">期限<input type="date" id="t-due" value="${esc(ymd(new Date(Date.now()+7*864e5)))}"></label>
+    <label class="f">類型<select id="t-type">${opts(TTYPES,'臨時交辦')}</select></label>
+    <label class="f">優先順序<select id="t-prio">${opts(PRIOS,'一般')}</select></label>
+    <label class="f full">需求來源<input id="t-src" maxlength="80" placeholder="例：產房護理長／唐雲龍副院長"></label>
+    <label class="f full">說明<textarea id="t-notes" maxlength="1200" placeholder="素材、審稿窗口、發布平台；若因此延後其他工作也寫在這裡"></textarea></label>
+  </div><div class="actions" style="margin-top:12px"><button class="btn" data-act="create-task">指派</button></div></details>`;
+  let list=S.tasks.slice();if(S.myRole&&!S.isOwner)list=list.filter(t=>t.owner===S.myRole);
+  if(S.taskFilter==='open')list=list.filter(t=>{const s=taskState(t).st;return s!=='已完成'});
+  list.sort((a,b)=>taskDue(a).localeCompare(taskDue(b)));
+  h+=`<div class="card"><div class="etop" style="margin-bottom:10px"><h2>${S.myRole&&!S.isOwner?'我的工作':'全部工作'}（${list.length}）</h2><label class="bar" style="font-size:13px;font-weight:700">顯示 <select id="sel-tf" style="width:auto"><option value="open"${S.taskFilter==='open'?' selected':''}>未完成</option><option value="all"${S.taskFilter==='all'?' selected':''}>全部</option></select></label></div>
+  <div class="entries">${list.length?list.map(taskCard).join(''):'<div class="empty">目前沒有工作。</div>'}</div></div>`;
+  if(!HIDE_VC)h+=videoCard()+complaintCard();
+  el.innerHTML=h}
+
+/* ---------- 固定活動 ---------- */
+const ACT_FIELDS=[['title','活動名稱'],['owner','負責'],['channel','平台'],['freq','頻率'],['when','固定時間'],['start','開始日'],['end','結束日'],['detail','內容說明']];
+const ACT_KEYS=ACT_FIELDS.map(f=>f[0]);const FREQS=['每週','每兩週','每月','每季','不定期'];const owners=()=>[...KEYS,'全體'];
+const ownerLabel=o=>o==='全體'?'全體小編':(ROLES[o]?ROLES[o].label+'｜'+nameOf(o):'—');
+const fv=(f,v)=>f==='owner'?ownerLabel(v):(v||'（空白）');
+function diffText(a,v){return ACT_FIELDS.filter(([f])=>f in v&&String(a[f]||'')!==String(v[f]||'')).map(([f,l])=>`${l}「${fv(f,a[f])}」→「${fv(f,v[f])}」`).join('；')}
+function reqList(){const out=[];KEYS.forEach(k=>S.changes[k].forEach(r=>{const uid=S.roles[k];out.push({k,r,uid,d:S.cdec[uid+'__'+r.id]})}));return out.sort((a,b)=>String(b.r.createdAt).localeCompare(String(a.r.createdAt)))}
+function actFields(prefix,a){const g=f=>esc(a&&a[f]||'');return `<div class="grid">
+  <label class="f full">活動名稱<input id="${prefix}-title" maxlength="80" value="${g('title')}" placeholder="例：每週孕婦教室宣傳"></label>
+  <label class="f">負責<select id="${prefix}-owner">${owners().map(o=>`<option value="${o}"${(a&&a.owner||'全體')===o?' selected':''}>${esc(ownerLabel(o))}</option>`).join('')}</select></label>
+  <label class="f">平台<input id="${prefix}-channel" maxlength="60" value="${g('channel')}" placeholder="例：宏其婦幼醫院 FB"></label>
+  <label class="f">頻率<select id="${prefix}-freq">${opts(FREQS,a&&a.freq||'每週')}</select></label>
+  <label class="f">固定時間<input id="${prefix}-when" maxlength="80" value="${g('when')}" placeholder="例：每週三中午前發布"></label>
+  <label class="f">開始日<input type="date" id="${prefix}-start" value="${g('start')}"></label>
+  <label class="f">結束日 <small>沒有就留空</small><input type="date" id="${prefix}-end" value="${g('end')}"></label>
+  <label class="f full">內容說明<textarea id="${prefix}-detail" maxlength="800" placeholder="活動內容、素材來源、合作單位">${esc(a&&a.detail||'')}</textarea></label></div>`}
+function readAct(prefix){const g=id=>{const el=$(prefix+'-'+id);return el?el.value:''};const v={title:clip(g('title'),80),owner:g('owner'),channel:clip(g('channel'),60),freq:g('freq'),when:clip(g('when'),80),start:g('start'),end:g('end'),detail:clip(g('detail'),800)};
+  if(!owners().includes(v.owner))v.owner='全體';if(!FREQS.includes(v.freq))v.freq='每週';return v}
+function reqStatus(x){if(!x.d)return{t:'待主管審核',c:'p-info'};return x.d.decision==='同意'?{t:'已同意並更換',c:'p-ok'}:{t:'不同意',c:'p-crit'}}
+async function saveActivity(){const v=readAct('ac');if(!v.title){toast('請填寫活動名稱');return}const now=new Date().toISOString();
+  if(S.actEdit){const a=S.activities.find(x=>x.id===S.actEdit);if(!a){toast('找不到這個活動');return}const ch=diffText(a,v);if(!ch){toast('沒有變更');return}
+    await guard(async()=>{await S.db.doc('activities/'+a.id).update({...v,updatedAt:now,history:hist(a.history,{at:now,what:'主管修改：'+ch})});S.actEdit=null;clearDirty(/^ac-/)},'活動已更新')}
+  else await guard(async()=>{await S.db.collection('activities').add({...v,active:true,createdAt:now,updatedAt:now,history:[{at:now,what:'主管建立活動'}]});clearDirty(/^ac-/);['title','channel','when','start','end','detail'].forEach(f=>{const el=$('ac-'+f);if(el)el.value=''})},'已新增固定活動')}
+async function toggleActivity(id){const a=S.activities.find(x=>x.id===id);if(!a)return;const now=new Date().toISOString();const on=a.active===false;
+  await guard(()=>S.db.doc('activities/'+id).update({active:on,updatedAt:now,history:hist(a.history,{at:now,what:on?'主管恢復活動':'主管停用活動'})}),on?'已恢復':'已停用')}
+async function submitChange(aid){const a=S.activities.find(x=>x.id===aid);if(!a||!S.myRole)return;const v=readAct('rq');const reason=clip(($('rq-reason')||{}).value,300);
+  const proposed={};ACT_KEYS.forEach(f=>{if(String(v[f]||'')!==String(a[f]||''))proposed[f]=v[f]});
+  if(!Object.keys(proposed).length){toast('請修改要更換的欄位');return}if(!reason){toast('請寫申請原因');return}
+  const now=new Date().toISOString();const before={};Object.keys(proposed).forEach(f=>before[f]=a[f]||'');
+  await guard(async()=>{await S.db.collection('staff/'+S.myId+'/changes').add({role:S.myRole,activityId:aid,activityTitle:a.title||'',proposed,before,reason,createdAt:now});S.reqFor=null;clearDirty(/^rq-/)},'已送出申請，等待主管同意')}
+async function cancelChange(cid){if(S.confirmCancel!==cid){S.confirmCancel=cid;render();return}S.confirmCancel=null;await guard(()=>S.db.doc('staff/'+S.myId+'/changes/'+cid).delete(),'已撤回申請')}
+async function decideChange(k,cid,decision){const x=reqList().find(z=>z.k===k&&z.r.id===cid);if(!x||x.d)return;const el=$('cd-'+k+'-'+cid);const comment=clip(el?el.value:'',300);
+  if(decision==='不同意'&&!comment){toast('不同意請寫原因');return}const a=S.activities.find(v=>v.id===x.r.activityId);
+  await guard(async()=>{const now=new Date().toISOString();const applied={};
+    if(decision==='同意'){if(!a)throw{message:'找不到這個固定活動'};Object.keys(x.r.proposed||{}).forEach(f=>{if(ACT_KEYS.includes(f))applied[f]=x.r.proposed[f]});
+      await S.db.doc('activities/'+a.id).update({...applied,updatedAt:now,history:hist(a.history,{at:now,what:'核准 '+ROLES[k].label+' 申請：'+diffText(a,applied)+'（原因：'+(x.r.reason||'')+'）'})})}
+    await S.db.doc('changeDecisions/'+x.uid+'__'+cid).set({decision,comment,at:now,applied});dirty.delete('cd-'+k+'-'+cid)},decision==='同意'?'已同意並更新活動':'已回覆不同意')}
+/* ---------- 活動輪值 ---------- */
+const ROT_DEFAULT_TYPES=['節慶活動','臨時交辦','雙親教室','夫妻先修班','備孕說明會','拍照','產科 Google 禮物'];
+function rotCfg(){const c=S.rotCfg||{};const raw=Array.isArray(c.types)?c.types:[];const legacy=Array.isArray(c.order)?c.order.filter(k=>KEYS.includes(k)):[];const list=[];const seen=new Set();
+  raw.forEach(x=>{const name=typeof x==='string'?x.trim():String((x&&x.name)||'').trim();if(!name||seen.has(name))return;seen.add(name);
+    let members=(x&&typeof x==='object'&&Array.isArray(x.members))?[...new Set(x.members.filter(k=>KEYS.includes(k)))]:[];
+    if(!members.length)members=legacy.length>=1?[...new Set(legacy)]:KEYS.slice();
+    let start=(x&&KEYS.includes(x.start))?x.start:members[0];if(!members.includes(start))start=members[0];
+    list.push({name,members,start})});
+  if(!list.length)ROT_DEFAULT_TYPES.forEach(n=>list.push({name:n,members:KEYS.slice(),start:KEYS[0]}));
+  return{types:list.map(t=>t.name),list}}
+function rotTypeOf(name){const t=rotCfg().list.find(x=>x.name===name);return t||{name,members:KEYS.slice(),start:KEYS[0]}}
+const rotSort=(a,b)=>String(a.date||'9999-99-99').localeCompare(String(b.date||'9999-99-99'))||String(a.createdAt||'').localeCompare(String(b.createdAt||''));
+function rotNext(type){const t=rotTypeOf(type);const members=t.members;const recs=S.rotations.filter(r=>r.status!=='取消'&&r.counted!==false&&r.type===type&&members.includes(r.slot)).sort((a,b)=>String(a.createdAt||'').localeCompare(String(b.createdAt||'')));
+  const last=recs.at(-1);if(!last)return t.start;const i=members.indexOf(last.slot);return members[(i+1)%members.length]}
+function selfSwaps(rid){return KEYS.flatMap(k=>S.swaps[k].filter(x=>x.self&&x.rotationId===rid)).sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)))}
+function rotWho(r){const base=String(r.assignedAt||r.createdAt||'');const s=selfSwaps(r.id).filter(x=>String(x.createdAt)>base&&KEYS.includes(x.to));return s.length?s.at(-1).to:r.assignee}
+function swapList(){const out=[];KEYS.forEach(k=>S.swaps[k].filter(r=>!r.self).forEach(r=>{const uid=S.roles[k];out.push({k,r,uid,d:S.sdec[uid+'__'+r.id]})}));return out.sort((a,b)=>String(b.r.createdAt).localeCompare(String(a.r.createdAt)))}
+async function rotAdd(){const c=rotCfg();const type=($('ro-type')||{}).value||'';const date=($('ro-date')||{}).value||'';const note=clip(($('ro-note')||{}).value,300);const who=($('ro-who')||{}).value;const why=clip(($('ro-why')||{}).value,200);const counted=!(($('ro-nocount')||{}).checked);
+  const tbd=!!($('ro-tbd')||{}).checked;if(!c.types.includes(type)){toast('請選擇活動類型');return}if(!tbd&&!/^\d{4}-\d{2}-\d{2}$/.test(date)){toast('請填寫日期，或勾選「時間還沒確定」先打紀錄');return}if(!KEYS.includes(who)){toast('請選擇負責人');return}
+  const slot=rotNext(type);if(counted&&who!==slot&&!why){toast('負責人和系統建議不同，請寫原因');return}const now=new Date().toISOString();
+  const first=counted?(who===slot?'主管登記，依輪值由 '+ROLES[who].label+' 負責':'主管登記，輪到 '+ROLES[slot].label+'，改由 '+ROLES[who].label+' 負責（原因：'+why+'）'):'主管登記（不列入輪值），由 '+ROLES[who].label+' 負責'+(why?'（'+why+'）':'');
+  await guard(async()=>{await S.db.collection('rotations').add({type,date:tbd?'':date,note,assignee:who,slot:counted?slot:'',counted,status:'已排定',createdAt:now,history:[{at:now,what:first}]});clearDirty(/^ro-/);['ro-note','ro-why'].forEach(id=>{const e=$(id);if(e)e.value=''})},'已登記，'+ROLES[who].label+' 負責')}
+async function rotStatus(id,status){const r=S.rotations.find(x=>x.id===id);if(!r)return;if(status==='取消'&&S.rotCancel!==id){S.rotCancel=id;render();return}S.rotCancel=null;const now=new Date().toISOString();
+  await guard(()=>S.db.doc('rotations/'+id).update({status,updatedAt:now,history:hist(r.history,{at:now,what:'主管標記為「'+status+'」'+(status==='取消'?'（不計入輪值）':'')})}),status==='取消'?'已取消，不計入輪值':'已標記完成')}
+async function rotSwapSave(id){const r=S.rotations.find(x=>x.id===id);if(!r)return;const who=($('rs-who-'+id)||{}).value;const why=clip(($('rs-why-'+id)||{}).value,200);const cur=rotWho(r);if(!KEYS.includes(who)||who===cur){toast('請選擇要換給誰');return}if(!why){toast('請寫換人原因');return}const now=new Date().toISOString();
+  await guard(async()=>{await S.db.doc('rotations/'+id).update({assignee:who,assignedAt:now,updatedAt:now,history:hist(r.history,{at:now,what:'主管換人：'+ROLES[cur].label+' → '+ROLES[who].label+'（原因：'+why+'）'})});S.rotSwapFor=null;clearDirty(/^rs-/)},'已換人')}
+async function swapSubmit(id){const r=S.rotations.find(x=>x.id===id);if(!r||!S.myRole)return;const cur=rotWho(r);if(cur!==S.myRole){toast('這場不是你負責');return}const to=($('sw-to-'+id)||{}).value||'';const why=clip(($('sw-why-'+id)||{}).value,200);if(!KEYS.includes(to)||to===cur){toast('請選擇改由誰去');return}if(!why){toast('請寫原因');return}
+  await guard(async()=>{await S.db.collection('staff/'+S.myId+'/swaps').add({role:S.myRole,rotationId:id,rotationLabel:(r.date||'')+' '+(r.type||''),from:cur,to,reason:why,self:true,createdAt:new Date().toISOString()});S.rotReqFor=null;clearDirty(/^sw-/)},'已換人，改由 '+nameOf(to)+' 負責')}
+async function swapCancel(cid){await guard(()=>S.db.doc('staff/'+S.myId+'/swaps/'+cid).delete(),'已撤回申請')}
+async function swapDecide(k,cid,decision){const x=swapList().find(z=>z.k===k&&z.r.id===cid);if(!x||x.d)return;const comment=clip(($('sd-'+k+'-'+cid)||{}).value,200);const to=($('sd-to-'+k+'-'+cid)||{}).value;
+  if(decision==='不同意'&&!comment){toast('不同意請寫原因');return}const r=S.rotations.find(v=>v.id===x.r.rotationId);
+  if(decision==='同意'&&(!r||!KEYS.includes(to)||to===rotWho(r))){toast('請選擇改由誰負責');return}
+  await guard(async()=>{const now=new Date().toISOString();if(decision==='同意')await S.db.doc('rotations/'+r.id).update({assignee:to,assignedAt:now,updatedAt:now,history:hist(r.history,{at:now,what:'核准 '+ROLES[k].label+' 調換申請：'+ROLES[rotWho(r)].label+' → '+ROLES[to].label+'（原因：'+(x.r.reason||'')+'）'})});
+    await S.db.doc('swapDecisions/'+x.uid+'__'+cid).set({decision,comment,to:decision==='同意'?to:'',at:now});dirty.delete('sd-'+k+'-'+cid)},decision==='同意'?'已同意調換':'已回覆不同意')}
+function rotSection(){const c=rotCfg();const owner=S.isOwner;const me=S.myRole&&!S.isOwner?S.myRole:null;const t0=today();const swaps=swapList();
+    let h=`<div class="card"><div class="etop" style="margin-bottom:8px"><div><h2 style="margin:0">活動輪值</h2><p class="note">每種活動各自一個輪值順序，由設定的人開始、依參與人輪流。取消的場次不計入輪值。輪到的人不能去時，自己按「我不能去，換人」改成接手的同仁，立刻生效並留紀錄。</p></div></div>`;
+  h+=`<div class="bar">${c.types.map(t=>{const n=rotNext(t);return `<span class="pill p-info">${esc(t)}（${rotTypeOf(t).members.map(k=>ROLES[k].label.slice(0,1)).join('、')}）：下一次 ${esc(ROLES[n].label.slice(0,1))} ${esc(nameOf(n))}</span>`}).join('')}</div>`;
+  if(owner){const ty=dirty.get('ro-type')||c.types.at(0);const sug=rotNext(ty);
+    h+=`<div class="sub" style="margin-top:12px"><h3>登記一場活動或臨時交辦</h3><div class="grid">
+      <label class="f">活動類型<select id="ro-type">${opts(c.types,ty)}</select></label>
+      <label class="f">日期<input type="date" id="ro-date" value="${esc(t0)}"></label>
+      <label class="f">負責人 <small>系統建議：${esc(ROLES[sug].label)}｜${esc(nameOf(sug))}</small><select id="ro-who">${rotTypeOf(ty).members.map(k=>`<option value="${k}"${k===sug?' selected':''}>${ROLES[k].label}｜${esc(nameOf(k))}${k===sug?'（輪到）':''}</option>`).join('')}</select></label>
+      <label class="f">不照輪值時的原因<input id="ro-why" maxlength="200" placeholder="例：林鈺涵當天請假"></label>
+      <label class="f full">說明<input id="ro-note" maxlength="300" placeholder="例：12/14 下午雙親教室，3 樓會議室"></label>
+      <label class="bar full" style="font-size:13px"><input type="checkbox" id="ro-tbd" style="width:auto;min-height:0"> 時間還沒確定，先打紀錄（之後再定日期）</label><label class="bar full" style="font-size:13px"><input type="checkbox" id="ro-nocount" style="width:auto;min-height:0"> 不列入輪值（例如指定專人的臨時交辦）</label></div>
+      <div class="actions"><button class="btn" data-act="rot-add">登記</button></div></div>`}
+  const list=S.rotations.slice().sort(rotSort);const up=list.filter(r=>r.status!=='取消'&&r.status!=='已完成'&&(!r.date||r.date>=t0));const past=list.filter(r=>!up.includes(r)).reverse().slice(0,30);
+  const card=r=>{const who=rotWho(r);const selfMoved=who!==r.assignee;const mine=me&&who===me;const st=r.status==='取消'?'p-mute':r.status==='已完成'?'p-ok':'p-info';const pend=swaps.filter(x=>x.r.rotationId===r.id&&!x.d);
+    let c2=`<article class="entry"${mine?' style="border:2px solid var(--accent)"':''}><div class="etop"><div><strong>${esc(r.date||'時間待定')}　${esc(r.type)}</strong><div class="meta">${esc(ROLES[who]?ROLES[who].label+'｜'+nameOf(who):'—')}${r.counted===false?' · 不列入輪值':''}${r.note?' · '+esc(r.note):''}</div></div><span class="bar" style="gap:6px">${pend.length?'<span class="pill p-warn">調換申請中</span>':''}${selfMoved?'<span class="pill p-warn">已自行調換</span>':''}${mine?'<span class="pill p-info">我的</span>':''}<span class="pill ${st}">${esc(r.status||'已排定')}</span></span></div>`;
+    if(owner&&!r.date){c2+=S.rotDateFor===r.id?`<div class="bar"><input type="date" id="rd-${esc(r.id)}" style="width:auto"><button class="btn sm" data-act="rot-date-save" data-id="${esc(r.id)}">確定日期</button><button class="btn sm ghost" data-act="rot-date-close">取消</button></div>`:`<div class="actions"><button class="btn sm ghost" data-act="rot-date-open" data-id="${esc(r.id)}">定下日期</button></div>`}
+    if(owner&&r.status==='已排定'){if(S.rotSwapFor===r.id)c2+=`<div class="sub"><div class="grid"><label class="f">改由<select id="rs-who-${esc(r.id)}">${KEYS.filter(k=>k!==who).map(k=>`<option value="${k}">${ROLES[k].label}｜${esc(nameOf(k))}</option>`).join('')}</select></label><label class="f">原因<input id="rs-why-${esc(r.id)}" maxlength="200"></label></div><div class="actions"><button class="btn sm ghost" data-act="rot-swap-close">取消</button><button class="btn sm" data-act="rot-swap-save" data-id="${esc(r.id)}">確定換人</button></div></div>`;
+      else c2+=`<div class="actions"><button class="btn sm ghost" data-act="rot-swap-open" data-id="${esc(r.id)}">換人</button><button class="btn sm ${S.rotCancel===r.id?'crit':'ghost'}" data-act="rot-cancel" data-id="${esc(r.id)}">${S.rotCancel===r.id?'確定取消？':'取消場次'}</button><button class="btn sm ok" data-act="rot-done" data-id="${esc(r.id)}">標記完成</button></div>`}
+    if(mine&&r.status==='已排定'){if(S.rotReqFor===r.id)c2+=`<div class="sub"><p class="note">不能去時，先找好接手的同仁，再在這裡登記。登記後立刻生效，主管看得到紀錄。</p><div class="grid"><label class="f">改由誰去<select id="sw-to-${esc(r.id)}">${KEYS.filter(k=>k!==me).map(k=>`<option value="${k}">${ROLES[k].label}｜${esc(nameOf(k))}</option>`).join('')}</select></label><label class="f">原因<input id="sw-why-${esc(r.id)}" maxlength="200" placeholder="例：當天請假，已請佳穎幫忙"></label></div><div class="actions"><button class="btn sm ghost" data-act="swap-close">取消</button><button class="btn sm" data-act="swap-submit" data-id="${esc(r.id)}">確定換人</button></div></div>`;else c2+=`<div class="actions"><button class="btn sm" data-act="swap-open" data-id="${esc(r.id)}">我不能去，換人</button></div>`}
+    const hs=[...(r.history||[]),...selfSwaps(r.id).map(x=>({at:x.createdAt,what:(ROLES[x.role]?ROLES[x.role].label:'')+' 自行調換：改由 '+(ROLES[x.to]?ROLES[x.to].label+'｜'+nameOf(x.to):'')+(x.reason?'（原因：'+x.reason+'）':'')}))].sort((a,b)=>String(b.at).localeCompare(String(a.at)));if(hs.length)c2+=`<details><summary class="note">紀錄（${hs.length}）</summary><div class="meta" style="margin-top:6px">${hs.map(e=>esc(fmtTime(e.at))+'　'+esc(e.what)).join('<br>')}</div></details>`;return c2+'</article>'};
+  const pendSw=swaps.filter(x=>!x.d);
+  if(owner&&pendSw.length)h+=`<div class="sub" style="margin-top:12px"><h3>待審核的調換申請（${pendSw.length}）</h3>${pendSw.map(x=>{const r=S.rotations.find(v=>v.id===x.r.rotationId);const opt=KEYS.filter(k=>!r||k!==rotWho(r));return `<div class="entry"><div class="etop"><strong>${esc(x.r.rotationLabel)}</strong><span class="meta">${esc(ROLES[x.k].label)}｜${esc(fmtTime(x.r.createdAt))}</span></div><div class="meta">原因：${esc(x.r.reason)}${x.r.to?'　希望換給：'+esc(ROLES[x.r.to].label):''}</div><div class="grid"><label class="f">改由<select id="sd-to-${x.k}-${esc(x.r.id)}">${opt.map(k=>`<option value="${k}"${k===x.r.to?' selected':''}>${ROLES[k].label}｜${esc(nameOf(k))}</option>`).join('')}</select></label><label class="f">主管意見 <small>不同意必填</small><input id="sd-${x.k}-${esc(x.r.id)}" maxlength="200"></label></div><div class="actions"><button class="btn sm crit" data-act="swap-decide" data-role="${x.k}" data-id="${esc(x.r.id)}" data-d="不同意">不同意</button><button class="btn sm ok" data-act="swap-decide" data-role="${x.k}" data-id="${esc(x.r.id)}" data-d="同意">同意調換</button></div></div>`}).join('')}</div>`;
+  h+=`<h3 style="margin-top:14px">即將到來（${up.length}）</h3><div class="entries">${up.length?up.map(card).join(''):'<div class="empty">目前沒有排定的場次。</div>'}</div>`;
+  if(past.length)h+=`<details style="margin-top:10px"><summary class="note">過去與取消的場次（${past.length}）</summary><div class="entries" style="margin-top:8px">${past.map(card).join('')}</div></details>`;
+  const mySw=me?swaps.filter(x=>x.k===me):[];
+  if(mySw.length)h+=`<div class="sub" style="margin-top:10px"><h3>我的調換申請</h3>${mySw.map(x=>`<div class="etop"><span>${esc(x.r.rotationLabel)}：${esc(x.r.reason)}</span><span class="bar" style="gap:6px"><span class="pill ${!x.d?'p-info':x.d.decision==='同意'?'p-ok':'p-crit'}">${!x.d?'待主管審核':x.d.decision==='同意'?'已同意，改由 '+esc(ROLES[x.d.to]?ROLES[x.d.to].label:''):'不同意'+(x.d.comment?'：'+esc(x.d.comment):'')}</span>${!x.d?`<button class="btn sm ghost" data-act="swap-cancel" data-id="${esc(x.r.id)}">撤回</button>`:''}</span></div>`).join('')}</div>`;
+  if(owner&&!S.rcDraft)S.rcDraft=rotCfg().list.map(t=>({...t}));
+  if(owner){h+=`<details data-rc="1"${S.rcOpen?' open':''} style="margin-top:12px"><summary class="note">輪值設定（每種活動各自一個順序）</summary><div class="sub" style="margin-top:8px"><p class="note">勾選每種活動的參與人（1 到 3 人），再選「從誰開始」。要新增活動類型，在最下面輸入名稱按「新增類型」。</p>`;
+    (S.rcDraft||[]).forEach((x,i)=>{h+=`<div class="entry"><div class="grid"><label class="f">活動類型名稱<input id="rc-n-${i}" maxlength="30" value="${esc(x.name)}"></label><label class="f">從誰開始<select id="rc-s-${i}">${KEYS.map(k=>`<option value="${k}"${k===x.start?' selected':''}>${ROLES[k].label}｜${esc(nameOf(k))}</option>`).join('')}</select></label></div><div class="bar" style="margin-top:6px"><span class="note">參與人：</span>${KEYS.map(k=>`<label class="bar" style="font-size:13px"><input type="checkbox" id="rc-m-${i}-${k}"${x.members.includes(k)?' checked':''} style="width:auto;min-height:0"> ${ROLES[k].label}｜${esc(nameOf(k))}</label>`).join('')}</div><div class="actions"><button class="btn sm ghost" data-act="rc-del" data-i="${i}">刪除此類型</button></div></div>`});
+    h+=`<div class="bar" style="margin-top:8px"><input id="rc-new" maxlength="30" placeholder="新增活動類型名稱，例：產前先修班" style="flex:1;min-width:200px"><button class="btn sm ghost" data-act="rc-add">＋ 新增類型</button></div><div class="actions"><button class="btn sm" data-act="rot-cfg-save">儲存所有輪值設定</button></div></div></details>`}
+  return h+'</div>'}
+/* ---------- 活動輪值：時間未定、次數統計、產科 Google 禮物 ---------- */
+const GIFT_TYPE='產科 Google 禮物';
+const allGiftBuys=()=>S.giftBuys||[];
+const allGiftOut=()=>[...new Set(KEYS.map(k=>S.roles[k]).filter(Boolean))].flatMap(uid=>(S.giftsBy[uid]||[]).map(x=>({...x,k:x.role})));
+function giftTotals(){const B=allGiftBuys(),O=allGiftOut();return{buy:B.reduce((n,x)=>n+(Number(x.qty)||0),0),out:O.reduce((n,x)=>n+(Number(x.qty)||0),0),cost:B.reduce((n,x)=>n+(Number(x.cost)||0),0)}}
+const giftLeft=()=>{const t=giftTotals();return t.buy-t.out};
+async function rotDateSave(id){const r=S.rotations.find(x=>x.id===id);if(!r)return;const d=($('rd-'+id)||{}).value||'';if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){toast('請填寫日期');return}const now=new Date().toISOString();
+  await guard(async()=>{await S.db.doc('rotations/'+id).update({date:d,updatedAt:now,history:hist(r.history,{at:now,what:'主管定下日期：'+d})});S.rotDateFor=null;clearDirty(/^rd-/)},'已定下日期')}
+async function giftBuySave(){if(!S.isOwner){toast('採購由主管登記');return}const date=($('gb-date')||{}).value||'';const qty=Math.round(Number(($('gb-qty')||{}).value)||0);const cost=Math.max(0,Math.round(Number(($('gb-cost')||{}).value)||0));const note=clip(($('gb-note')||{}).value,200);const buyer=($('gb-buyer')||{}).value||'';
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||qty<=0){toast('請填寫採購日期與數量');return}if(!KEYS.includes(buyer)){toast('請選擇採購人');return}
+  const now=new Date().toISOString();const slot=rotNext(GIFT_TYPE);
+  await guard(async()=>{await S.db.collection('giftBuys').add({date,qty,cost,buyer,note,at:now});
+    await S.db.collection('rotations').add({type:GIFT_TYPE,date,note:'採購 '+qty+' 份'+(note?'（'+note+'）':''),assignee:buyer,slot,counted:true,status:'已完成',createdAt:now,history:[{at:now,what:'採購登記：'+qty+' 份，費用 '+cost+' 元'+(buyer===slot?'':'，改由 '+ROLES[buyer].label+' 採購')}]});
+    ['gb-qty','gb-cost','gb-note'].forEach(id=>{const e=$(id);if(e)e.value=''});clearDirty(/^gb-/)},'已登記採購 '+qty+' 份')}
+async function giftOutSave(){if(!S.myRole||S.isOwner){toast('請以小編身分登記發放');return}const date=($('gd-date')||{}).value||'';const unit=clip(($('gd-unit')||{}).value,60).trim();const qty=Math.round(Number(($('gd-qty')||{}).value)||0);const note=clip(($('gd-note')||{}).value,200);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!unit||qty<=0){toast('請填寫發放日期、領取單位與數量');return}
+  if(qty>giftLeft()){toast('剩餘數量不足，目前剩 '+giftLeft()+' 份');return}
+  await guard(async()=>{await S.db.collection('staff/'+S.myId+'/giftOut').add({date,unit,qty,note,role:S.myRole,at:new Date().toISOString()});['gd-unit','gd-qty','gd-note'].forEach(id=>{const e=$(id);if(e)e.value=''});clearDirty(/^gd-/)},'已登記發放 '+qty+' 份給 '+unit)}
+function giftSection(){const owner=S.isOwner;const me=S.myRole&&!S.isOwner?S.myRole:null;const t=giftTotals();const buys=allGiftBuys().slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));const outs=allGiftOut().slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const nb=rotNext(GIFT_TYPE);
+  let h=`<div class="card"><div class="etop" style="margin-bottom:8px"><div><h2 style="margin:0">產科 Google 禮物</h2><p class="note">採購由「${esc(GIFT_TYPE)}」輪值人員登記；小編發放時登記領取單位與數量。不記序號。</p></div></div>
+  <div class="stats"><div class="stat"><span>採購總數（份）</span><b>${t.buy}</b></div><div class="stat"><span>已發放（份）</span><b>${t.out}</b></div><div class="stat"><span>剩餘（份）</span><b>${t.buy-t.out}</b></div><div class="stat"><span>採購總費用（元）</span><b>${t.cost}</b></div></div>`;
+  if(owner)h+=`<div class="sub" style="margin-top:12px"><h3>登記採購</h3><p class="note">輪值建議採購人：${esc(ROLES[nb].label)}｜${esc(nameOf(nb))}</p><div class="grid3"><label class="f">採購日期<input type="date" id="gb-date" value="${esc(dirty.get('gb-date')||today())}"></label><label class="f">數量（份）<input type="number" id="gb-qty" min="1" step="1"></label><label class="f">費用（元）<input type="number" id="gb-cost" min="0" step="1"></label><label class="f">採購人<select id="gb-buyer">${KEYS.map(k=>`<option value="${k}"${k===nb?' selected':''}>${ROLES[k].label}｜${esc(nameOf(k))}</option>`).join('')}</select></label><label class="f full">備註<input id="gb-note" maxlength="200"></label></div><div class="actions"><button class="btn sm" data-act="gift-buy-save">登記採購</button></div></div>`;
+  if(me)h+=`<div class="sub" style="margin-top:12px"><h3>登記發放（${esc(nameOf(me))}）</h3><div class="grid3"><label class="f">發放日期<input type="date" id="gd-date" value="${esc(dirty.get('gd-date')||today())}"></label><label class="f">領取單位<input id="gd-unit" maxlength="60" placeholder="例：產科病房、待產室"></label><label class="f">數量（份）<input type="number" id="gd-qty" min="1" step="1"></label><label class="f full">備註<input id="gd-note" maxlength="200"></label></div><div class="actions"><button class="btn sm" data-act="gift-out-save">登記發放</button></div></div>`;
+  h+=`<h3 style="margin-top:14px">採購紀錄</h3><div class="scroll"><table><thead><tr><th>日期</th><th>數量</th><th>費用</th><th>採購人</th><th>備註</th></tr></thead><tbody>${buys.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.qty)}</td><td>${esc(x.cost||'')}</td><td>${esc(ROLES[x.buyer]?nameOf(x.buyer):'')}</td><td style="white-space:normal">${esc(x.note||'')}</td></tr>`).join('')||'<tr><td colspan="5" class="note">尚無採購紀錄</td></tr>'}</tbody></table></div>`;
+  h+=`<h3 style="margin-top:14px">發放紀錄</h3><div class="scroll"><table><thead><tr><th>日期</th><th>領取單位</th><th>數量</th><th>登記人</th><th>備註</th></tr></thead><tbody>${outs.map(x=>`<tr><td>${esc(x.date)}</td><td style="white-space:normal">${esc(x.unit)}</td><td>${esc(x.qty)}</td><td>${esc(ROLES[x.k]?nameOf(x.k):'')}</td><td style="white-space:normal">${esc(x.note||'')}</td></tr>`).join('')||'<tr><td colspan="5" class="note">尚無發放紀錄</td></tr>'}</tbody></table></div></div>`;
+  return h}
+function rotStatsCard(){const c=rotCfg();const types=c.types.includes(GIFT_TYPE)?c.types:[...c.types,GIFT_TYPE];const recs=S.rotations.filter(r=>r.status!=='取消');
+  return `<div class="card"><h2>各小編負責次數（按類型）</h2><div class="scroll" style="margin-top:8px"><table><thead><tr><th>活動類型</th>${KEYS.map(k=>`<th>${esc(ROLES[k].label.slice(0,1)+' '+nameOf(k))}</th>`).join('')}<th>合計</th></tr></thead><tbody>${types.map(t=>{const n=KEYS.map(k=>recs.filter(r=>r.type===t&&rotWho(r)===k).length);return `<tr><td>${esc(t)}</td>${n.map(x=>`<td>${x}</td>`).join('')}<td><b>${n.reduce((a,b)=>a+b,0)}</b></td></tr>`}).join('')}</tbody></table></div><p class="note" style="margin-top:6px">計入已排定、已完成、時間未定的場次；取消的不算。</p></div>`}
+function renderActivity(){const el=$('pane-activity');const owner=S.isOwner;const me=S.myRole&&!S.isOwner?S.myRole:null;const reqs=reqList();let h=replyCard()+meetingCard()+rotSection()+rotStatsCard()+giftSection();
+  h+=`<div class="card"><h2>固定行銷活動</h2><p class="note">由主管設定，三位小編都看得到。要更換時間、平台或內容，小編按「申請更換」，主管同意後系統才會更新，所有變更都留有紀錄。</p></div>`;
+  if(owner){const ea=S.actEdit&&S.activities.find(x=>x.id===S.actEdit);h+=`<details class="card"${ea||!S.activities.length?' open':''}><summary style="cursor:pointer"><h2 style="display:inline">${ea?'修改：'+esc(ea.title):'新增固定活動'}</h2></summary><div style="margin-top:10px">${actFields('ac',ea)}</div><div class="actions" style="margin-top:12px">${ea?'<button class="btn ghost" data-act="cancel-act">取消修改</button>':''}<button class="btn" data-act="save-act">${ea?'儲存修改':'新增活動'}</button></div></details>`}
+  const pend=reqs.filter(x=>!x.d);
+  if(owner&&pend.length)h+=`<div class="card"><h2>待審核的更換申請（${pend.length}）</h2><div class="entries">${pend.map(x=>`<article class="entry"><div class="etop"><div><strong>${esc(x.r.activityTitle)}</strong><div class="meta">${esc(ROLES[x.k].label)}｜${esc(nameOf(x.k))} · ${esc(fmtTime(x.r.createdAt))}</div></div><span class="pill p-info">待審核</span></div><dl class="kv"><dt>更換內容</dt><dd>${esc(diffText(x.r.before||{},x.r.proposed||{}))}</dd><dt>原因</dt><dd>${esc(x.r.reason)}</dd></dl><div class="sub"><label class="f">主管意見 <small>不同意必填</small><input id="cd-${x.k}-${esc(x.r.id)}" maxlength="300"></label><div class="actions"><button class="btn sm crit" data-act="decide-change" data-role="${x.k}" data-id="${esc(x.r.id)}" data-d="不同意">不同意</button><button class="btn sm ok" data-act="decide-change" data-role="${x.k}" data-id="${esc(x.r.id)}" data-d="同意">同意並更換</button></div></div></article>`).join('')}</div></div>`;
+  const list=S.activities.slice().sort((a,b)=>(a.active===false)-(b.active===false)||String(a.title).localeCompare(String(b.title)));
+  h+=`<div class="card"><h2>活動清單（${list.filter(a=>a.active!==false).length}）</h2><div class="entries">${list.length?list.map(a=>{const off=a.active===false;const mineAct=me&&(a.owner===me||a.owner==='全體');const p=reqs.filter(x=>x.r.activityId===a.id&&!x.d).length;
+    let c=`<article class="entry"${off?' style="opacity:.6"':''}><div class="etop"><div><strong>${esc(a.title)}</strong><div class="meta">${esc(ownerLabel(a.owner))} · ${esc(a.freq||'')}${a.when?' · '+esc(a.when):''}${a.channel?' · '+esc(a.channel):''}</div></div><span class="bar" style="gap:6px">${p?`<span class="pill p-info">${p} 件申請中</span>`:''}${off?'<span class="pill p-mute">已停用</span>':(me&&(a.owner===me)?'<span class="pill p-info">我的</span>':'')}</span></div>
+    ${a.start||a.end||a.detail?`<dl class="kv">${a.start||a.end?`<dt>期間</dt><dd>${esc(a.start||'—')} 至 ${esc(a.end||'持續')}</dd>`:''}${a.detail?`<dt>內容</dt><dd>${esc(a.detail)}</dd>`:''}</dl>`:''}`;
+    if(owner)c+=`<div class="actions"><button class="btn sm ghost" data-act="edit-act" data-id="${esc(a.id)}">修改</button><button class="btn sm ghost" data-act="toggle-act" data-id="${esc(a.id)}">${off?'恢復':'停用'}</button></div>`;
+    if(mineAct&&!off){if(S.reqFor===a.id)c+=`<div class="sub"><h3>申請更換：直接改要換的欄位</h3>${actFields('rq',a)}<label class="f">申請原因<input id="rq-reason" maxlength="300" placeholder="例：醫師門診時間調整，改週四發布"></label><div class="actions"><button class="btn sm ghost" data-act="close-req">取消</button><button class="btn sm" data-act="submit-change" data-id="${esc(a.id)}">送出申請</button></div></div>`;else c+=`<div class="actions"><button class="btn sm" data-act="open-req" data-id="${esc(a.id)}">申請更換</button></div>`}
+    const hs=(a.history||[]).slice().reverse();if(hs.length)c+=`<details><summary class="note">變更紀錄（${hs.length}）</summary><div class="meta" style="margin-top:6px">${hs.map(e=>esc(fmtTime(e.at))+'　'+esc(e.what)).join('<br>')}</div></details>`;
+    return c+'</article>'}).join(''):`<div class="empty">${owner?'還沒有固定活動，請在上方新增。':'主管還沒設定固定活動。'}</div>`}</div></div>`;
+  const shown=me?reqs.filter(x=>x.k===me):reqs;
+  h+=`<div class="card"><h2>${me?'我的更換申請':'更換申請紀錄'}（${shown.length}）</h2>${shown.length?`<div class="scroll"><table><thead><tr><th>申請時間</th><th>人員</th><th>活動</th><th>更換內容</th><th>原因</th><th>結果</th><th>主管意見</th><th>回覆時間</th>${me?'<th></th>':''}</tr></thead><tbody>${shown.map(x=>{const st=reqStatus(x);return `<tr><td>${esc(fmtTime(x.r.createdAt))}</td><td>${esc(ROLES[x.k].label)}</td><td>${esc(x.r.activityTitle)}</td><td style="white-space:normal;min-width:220px">${esc(diffText(x.r.before||{},x.r.proposed||{}))}</td><td style="white-space:normal;min-width:140px">${esc(x.r.reason)}</td><td><span class="pill ${st.c}">${st.t}</span></td><td style="white-space:normal">${esc(x.d&&x.d.comment||'')}</td><td>${esc(x.d?fmtTime(x.d.at):'')}</td>${me?`<td>${!x.d?`<button class="btn sm ${S.confirmCancel===x.r.id?'crit':'ghost'}" data-act="cancel-change" data-id="${esc(x.r.id)}">${S.confirmCancel===x.r.id?'確定撤回？':'撤回'}</button>`:''}</td>`:''}</tr>`}).join('')}</tbody></table></div>`:'<div class="empty">目前沒有更換申請。</div>'}</div>`;
+  el.innerHTML=h}
+/* ---------- 工作職責 ---------- */
+function dutySecs(){const d=S.duties;return d&&Array.isArray(d.sections)?d.sections.filter(x=>x&&typeof x==='object'):[]}
+function cleanSec(x){const cols=(Array.isArray(x.cols)?x.cols:[]).map(c=>clip(c,40));const n=Math.max(cols.length,1);
+  return{title:clip(x.title,80),role:KEYS.includes(x.role)?x.role:'',note:clip(x.note,1500),cols,rows:(Array.isArray(x.rows)?x.rows:[]).map(r=>{const a=(Array.isArray(r)?r:[]).map(c=>clip(c,1500));while(a.length<n)a.push('');return a.slice(0,n)}).slice(0,60)}}
+function dutyTable(sec){if(!sec.cols.length)return '';return `<div class="scroll"><table><thead><tr>${sec.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${sec.rows.map(r=>`<tr>${r.map((c,i)=>`<td style="white-space:pre-wrap;${i?'min-width:220px':'min-width:96px'}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function dutyEditor(){const x=S.dutyDraft;return `<div class="sub" style="gap:10px"><div class="grid"><label class="f">區塊標題<input id="du-t" maxlength="80" value="${esc(x.title)}"></label><label class="f">屬於哪位小編 <small>標示「我的」用</small><select id="du-role"><option value="">不指定（全體）</option>${KEYS.map(k=>`<option value="${k}"${x.role===k?' selected':''}>${ROLES[k].label}｜${esc(nameOf(k))}</option>`).join('')}</select></label></div>
+  <div class="scroll"><table><thead><tr>${x.cols.map((c,j)=>`<th><input id="du-c-${j}" maxlength="40" value="${esc(c)}" style="min-width:110px"></th>`).join('')}<th></th></tr></thead><tbody>${x.rows.map((r,i)=>`<tr>${r.map((c,j)=>`<td><textarea id="du-r-${i}-${j}" maxlength="1500" style="min-width:${j?220:110}px;min-height:56px">${esc(c)}</textarea></td>`).join('')}<td><button class="btn sm ghost" data-act="duty-del-row" data-i="${i}">刪除</button></td></tr>`).join('')}</tbody></table></div>
+  <div class="bar"><button class="btn sm ghost" data-act="duty-add-row">新增一列</button><button class="btn sm ghost" data-act="duty-add-col">新增一欄</button>${x.cols.length>1?'<button class="btn sm ghost" data-act="duty-del-col">刪除最後一欄</button>':''}</div>
+  <label class="f">備註<textarea id="du-n" maxlength="1500">${esc(x.note)}</textarea></label>
+  <div class="actions"><button class="btn sm ${S.dutyDelConfirm?'crit':'ghost'}" data-act="duty-del-sec">${S.dutyDelConfirm?'確定刪除這個區塊？':'刪除區塊'}</button><button class="btn sm ghost" data-act="duty-cancel">取消</button><button class="btn sm" data-act="duty-save">儲存</button></div></div>`}
+async function saveDuties(secs,what){const d=S.duties||{};const now=new Date().toISOString();
+  await guard(()=>S.db.doc('config/duties').set({title:d.title||'網路行銷工作職責表',source:d.source||'',sections:secs.map(cleanSec),updatedAt:now,history:hist(d.history,{at:now,what})}),'工作職責已儲存')}
+function renderDuty(){const el=$('pane-duty');const d=S.duties;const secs=dutySecs();const me=S.myRole&&!S.isOwner?S.myRole:null;const owner=S.isOwner;
+  let h=`<div class="card"><div class="etop"><div><h2 style="margin:0">${esc(d&&d.title||'網路行銷工作職責表')}</h2><p class="note">${d&&d.source?esc(d.source)+'｜':''}${d&&d.updatedAt?'最後更新 '+esc(fmtTime(d.updatedAt)):'尚未建立'}</p></div>${owner?'<span class="pill p-info">主管可編輯每個區塊</span>':''}</div>${me?`<p class="note" style="margin-top:6px">你的區塊標示「我的」。職責內容由主管維護，有疑問請直接找主管。</p>`:''}</div>`;
+  const jobs=KEYS.filter(k=>ROLES[k].job&&ROLES[k].job.trim());if(jobs.length||KEYS.length>3)h+=`<div class="card"><h2 style="margin-bottom:8px">成員與工作內容</h2><div class="scroll"><table><thead><tr><th>人員</th><th>負責領域</th><th>工作內容</th></tr></thead><tbody>${KEYS.map(k=>`<tr${k===me?' style="background:var(--accent-soft)"':''}><td>${esc(ROLES[k].label)}｜${esc(nameOf(k))}</td><td>${esc(ROLES[k].domain||'')}</td><td style="white-space:pre-wrap;min-width:240px">${esc(ROLES[k].job||'—')}</td></tr>`).join('')}</tbody></table></div>${owner?'<p class="note" style="margin-top:6px">在「設定與說明」的「小編名單與工作內容」修改。</p>':''}</div>`;
+  if(!secs.length)h+=`<div class="empty">${owner?'還沒有工作職責內容。':'主管還沒發布工作職責。'}</div>`;
+  secs.forEach((x0,i)=>{const x=cleanSec(x0);const editing=owner&&S.dutyEdit===i;
+    h+=`<div class="card"${x.role&&x.role===me?' style="border:2px solid var(--accent)"':''}><div class="etop" style="margin-bottom:10px"><h2 style="margin:0">${esc(x.title)}</h2><span class="bar" style="gap:6px">${x.role&&x.role===me?'<span class="pill p-info">我的</span>':''}${owner&&!editing&&S.dutyEdit===null?`<button class="btn sm ghost" data-act="duty-edit" data-i="${i}">編輯</button>`:''}</span></div>${editing?dutyEditor():dutyTable(x)+(x.note?`<p class="note" style="margin-top:8px;white-space:pre-wrap">${esc(x.note)}</p>`:'')}</div>`});
+  if(owner&&S.dutyEdit===null)h+=`<div class="actions"><button class="btn ghost" data-act="duty-add-sec">新增區塊</button></div>`;
+  const hs=(d&&d.history||[]).slice().reverse();if(hs.length)h+=`<div class="card"><details><summary class="note">修改紀錄（${hs.length}）</summary><div class="meta" style="margin-top:6px">${hs.map(e=>esc(fmtTime(e.at))+'　'+esc(e.what)).join('<br>')}</div></details></div>`;
+  el.innerHTML=h}
+document.addEventListener('input',e=>{const t=e.target;if(!t.id||!t.id.startsWith('du-')||!S.dutyDraft)return;const x=S.dutyDraft;let m;
+  if(t.id==='du-t')x.title=t.value;else if(t.id==='du-n')x.note=t.value;else if((m=t.id.match(/^du-c-(\d+)$/)))x.cols.splice(Number(m[1]),1,t.value);else if((m=t.id.match(/^du-r-(\d+)-(\d+)$/))){const r=x.rows.at(Number(m[1]));if(r)r.splice(Number(m[2]),1,t.value)}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='du-role'&&S.dutyDraft)S.dutyDraft.role=t.value});
+function renderOverview(){const el=$('pane-overview');const m=S.month;const all=KEYS.map(k=>({k,s:roleStats(k,m)}));
+  const tot=all.reduce((a,x)=>({plans:a.plans+x.s.plans,pending:a.pending+x.s.pending,overdue:a.overdue+x.s.overdue,sub:a.sub+(x.s.submit.c==='p-ok'?1:0)}),{plans:0,pending:0,overdue:0,sub:0});
+  let h=`<div class="card"><div class="bar"><label>企劃月份 <input type="month" id="sel-month2" value="${esc(m)}"></label><span class="note">企劃提交期限 ${esc(deadlineOf(m))}；工作統計含目前所有指派工作。</span></div></div>
+  <div class="stats"><div class="stat"><b>${tot.sub}/3</b><span>準時提交企劃</span></div><div class="stat"><b>${tot.plans}</b><span>${esc(m)} 企劃篇數</span></div><div class="stat"><b>${tot.pending}</b><span>待主管審核</span></div><div class="stat"><b style="color:${tot.overdue?'var(--crit)':'inherit'}">${tot.overdue}</b><span>逾期工作</span></div></div>
+  <div class="card"><h2>三位小編概況</h2><div class="scroll"><table><thead><tr><th>人員</th><th>企劃提交</th><th>企劃 核定／退修／待審</th><th>工作 完成／總數</th><th>逾期</th><th>準時完成率</th></tr></thead><tbody>
+  ${all.map(({k,s})=>`<tr><td><b>${ROLES[k].label}</b>｜${esc(nameOf(k))}</td><td><span class="pill ${s.submit.c}">${esc(s.submit.t)}</span></td><td>${s.approved}／${s.returned}／${s.pending}（共 ${s.plans}）</td><td>${s.done}／${s.tasks}</td><td>${s.overdue}</td><td>${s.rate}</td></tr>`).join('')}
+  </tbody></table></div><p class="note" style="margin-top:8px">準時完成率＝準時完成 ÷（準時完成＋逾期完成＋目前逾期）。以「核准新期限」優先計算，暫停的工作不計。共用帳號無法驗證身分，僅供管理參考，不作為正式考績分數。${sharedMode()?'<b>目前有小編共用同一組帳號，填寫人由使用者自選、無法驗證，這些數字不能作為個人考績證據。</b>':''}</p></div>
+  <div class="card"><h2>五大主帳號 ${esc(m)} 排程</h2><p class="note" style="margin-bottom:8px">已確認標準：五個核心帳號每週各至少 2 篇（圖文、多圖、短影音皆可計入）。以週一到週日為一週，跨月週在本月不足 4 天的不計。</p><div class="scroll"><table><thead><tr><th>帳號</th><th>負責</th><th>總篇數</th>${(all[0].s.core[0]||{weeks:[]}).weeks.map(w=>`<th>${esc(w.label)}</th>`).join('')}<th>達標週數</th></tr></thead><tbody>
+  ${all.flatMap(({k,s})=>s.core.map(c=>{const full=c.okWeeks===c.weeks.length;return `<tr><td>${esc(c.ch)}</td><td>${ROLES[k].label}</td><td>${c.n}</td>${c.per.map(n=>`<td><span class="pill ${n>=2?'p-ok':n?'p-warn':'p-crit'}">${n}</span></td>`).join('')}<td><span class="pill ${full?'p-ok':c.okWeeks?'p-warn':'p-crit'}">${c.okWeeks}／${c.weeks.length}</span></td></tr>`})).join('')}
+  </tbody></table></div></div>
+  <div class="card"><h2>醫師指定帳號 ${esc(m)} 排程</h2><p class="note" style="margin-bottom:8px">已確認標準：醫師指定帳號每月至少 2 篇（張紅淇醫師節慶賀卡除外）。</p><div class="scroll"><table><thead><tr><th>帳號</th><th>負責</th><th>排程篇數</th><th>狀態</th></tr></thead><tbody>
+  ${all.flatMap(({k,s})=>s.docs.map(c=>`<tr><td>${esc(c.ch)}</td><td>${ROLES[k].label}</td><td>${c.n}</td><td><span class="pill ${c.n>=2?'p-ok':c.n?'p-warn':'p-crit'}">${c.n>=2?'達標':c.n?'未達每月 2 篇':'尚無排程'}</span></td></tr>`)).join('')}
+  </tbody></table></div></div>
+  ${HIDE_VC?'':`<div class="card"><h2>院內影片交付 ${esc(S.vmonth)}</h2>${videoTable(S.vmonth)}</div>`}`;
+  el.innerHTML=h}
+
+function renderSetup(){const el=$('pane-setup');let h='';
+  if(S.isOwner){h+=`<div class="card"><h2>小編名單與工作內容</h2><p class="note" style="margin-bottom:10px">可以新增小編，並定義每個人的負責領域與工作內容；工作內容會顯示在「工作職責」分頁。改完按「儲存」。</p><div class="entries">
+    ${KEYS.map(k=>`<div class="entry"><div class="etop"><strong>${ROLES[k].label}</strong>${BASE_KEYS.includes(k)?'':`<button class="btn sm ${S.delMember===k?'crit':'ghost'}" data-act="del-member" data-role="${k}">${S.delMember===k?'確定移除？':'移除'}</button>`}</div><div class="grid"><label class="f">姓名<input id="nm-${k}" maxlength="20" value="${esc(S.staffNames[k]||ROLES[k].person||'')}" placeholder="輸入姓名"></label><label class="f">負責領域<input id="tm-d-${k}" maxlength="40" value="${esc(ROLES[k].domain||'')}" placeholder="例：兒科、官網、影音"></label><label class="f full">工作內容 <small>一行一項</small><textarea id="tm-j-${k}" maxlength="2000" placeholder="例：宏其兒科 FB 經營、兒童衛教短影音">${esc(ROLES[k].job||'')}</textarea></label></div></div>`).join('')}
+  </div><div class="actions" style="margin-top:12px"><button class="btn ghost" data-act="add-member">新增小編</button><button class="btn" data-act="save-team">儲存</button></div><p class="note" style="margin-top:6px">新增的小編要到下方「經營平台」加平台、在「人員管理」填入 Gmail 後才能開始填寫。移除小編不會刪掉他已登記的資料。</p></div>`;
+  h+=`<div class="card"><h2>經營平台</h2><p class="note" style="margin-bottom:10px">小編新增企劃時「平台」選單的選項。類型選「核心」會列入五大主帳號每週 2 篇檢查；選「醫師」會列入醫師指定帳號每月 2 篇檢查。移除平台不會刪除已排的企劃。</p><div class="grid3">
+    ${KEYS.map(k=>`<div class="stack" style="gap:8px"><h3>${ROLES[k].label}｜${esc(nameOf(k))}</h3>${chOf(k).map((c,i)=>`<div class="etop" style="align-items:center"><span style="min-width:0;overflow-wrap:anywhere">${esc(c.name)}</span><span class="bar" style="gap:6px;flex-wrap:nowrap"><span class="pill ${c.type==='核心'?'p-ok':c.type==='醫師'?'p-info':'p-mute'}">${c.type}</span><button class="btn sm ghost" data-act="del-ch" data-role="${k}" data-i="${i}">移除</button></span></div>`).join('')}
+    <div class="sub"><label class="f">新增平台<input id="ch-new-${k}" maxlength="40" placeholder="例：張紅淇醫師 FB"></label><label class="f">類型<select id="ch-type-${k}">${opts(CHTYPES,'其他')}</select></label><div class="actions"><button class="btn sm" data-act="add-ch" data-role="${k}">新增</button></div></div></div>`).join('')}
+  </div></div>`;
+  h+=`<div class="card"><h2>人員管理（Google 帳號）</h2><p class="note" style="margin-bottom:10px">每個席位填一個 Gmail，對方用該 Gmail 登入就會自動成為這個席位。小編離職：把狀態改「停用」，立刻無法登入，席位上的資料保留；新人接手：在同一席位填新 Gmail 與姓名、狀態改「啟用」，就會繼承該席位資料。改完按該席位的「儲存」。</p><div class="grid3">
+    ${['OWN',...KEYS].map(k=>{const p=(S.people||[]).find(x=>x.key===k)||{};const st=p.status==='停用'?'停用':'啟用';return `<div class="stack" style="gap:6px"><h3>${k==='OWN'?'主管':ROLES[k].label+'｜'+esc(ROLES[k].domain||'')}</h3><label class="f">Gmail<input id="pp-e-${k}" maxlength="80" value="${esc(p.email||'')}" placeholder="name@gmail.com"></label><label class="f">姓名<input id="pp-n-${k}" maxlength="20" value="${esc(p.name||'')}" placeholder="顯示用姓名"></label><label class="f">狀態<select id="pp-s-${k}"><option${st==='啟用'?' selected':''}>啟用</option>${k==='OWN'?'':`<option${st==='停用'?' selected':''}>停用</option>`}</select></label><div class="actions"><button class="btn sm" data-act="ppl-save" data-role="${k}">儲存</button></div></div>`}).join('')}
+  </div></div>
+  <div class="card"><h2>匯入舊版資料</h2><p class="note" style="margin-bottom:10px">把 Claude 版工作台匯出的 13 筆資料（月度方向、活動、輪值、工作追蹤、設定）一次匯入。只需做一次；重複匯入會用舊版內容覆蓋同路徑資料。</p><div class="actions"><button class="btn ghost" data-act="import-seed">匯入舊版資料</button></div></div>`}
+  h+=`<div class="card"><h2>小編怎麼新增月度企劃</h2><ol class="steps">
+    <li>用自己的 Google 帳號登入工作台，系統會自動辨識你是哪一位。</li>
+    <li>進入「月度企劃」，先看上方「宏編行銷方向」，了解本月重點與自己的方向。</li>
+    <li>在「新增企劃」表單選企劃月份，填平台、預計發布日、內容形式、主題、目標受眾、審稿人、企劃目的、選題理由，按「新增企劃」。<b>一篇貼文一筆。</b></li>
+    <li>整個月排好後，按「提交企劃」。每月 20 日前提交，以第一次提交時間計算。</li>
+    <li>之後看每篇的狀態：待審核、已核定、退修。退修的企劃按「修改」改好存檔，會自動回到主管的待審核清單。</li>
+  </ol></div>`;
+  if(S.isOwner)h+=`<div class="card"><h2>上線步驟</h2><ol class="steps">
+    <li>在下方「人員管理」把每位小編的 Gmail 填進對應席位（A／B／C），狀態選「啟用」。</li>
+    <li>若 Google Cloud 的「目標對象」還在測試狀態，要把該 Gmail 加進「測試使用者」（改成正式發布後就不需要）。</li>
+    <li>把網址 https://chiuhui65-sys.github.io/hungchi-workbench/ 傳給小編，小編用自己的 Gmail 登入即可。</li>
+    <li>每月 20 日前小編提交次月企劃；你在「月度企劃」逐篇核定或退修。</li>
+    <li>新需求一律在「工作追蹤」由你指派；延期由小編申請、你核准。</li>
+  </ol></div>
+  <div class="card"><h2>權限怎麼保護</h2><ol class="steps">
+    <li>每個席位只能寫入自己的企劃與進度，伺服器端擋住修改別人的資料。</li>
+    <li>核定／退修、指派工作、核准延期、指定人員：只有頁面擁有者（資訊組長）能寫入。</li>
+    <li>原定期限由主管設定，小編無法自行更改，只能申請延期。</li>
+    <li>狀態與期限的變更都留下時間與執行者的異動紀錄。</li>
+  </ol><p class="note" style="margin-top:8px">不要在這裡寫入病患姓名、客訴內容或主管考績評語。考績評語請另外保存。</p></div>`;
+  el.innerHTML=h}
+
+async function refreshNames(){if(!S.user)return;const ids=KEYS.map(k=>S.roles[k]).filter(Boolean);if(!ids.length)return;
+  try{const ps=await S.user.profiles(ids);let ch=false;ids.forEach(id=>{const n=ps[id]&&ps[id].name;if(n&&S.names[id]!==n){S.names[id]=n;ch=true}});if(ch)render()}catch(e){}}
+
+function render(){if(S.preview&&!render.inPrev){const o={isOwner:S.isOwner,myRole:S.myRole,myRoles:S.myRoles};S.isOwner=false;S.myRole=S.preview;S.myRoles=KEYS.slice();render.inPrev=true;try{renderInner()}finally{render.inPrev=false;Object.assign(S,o)}return}renderInner()}
+function renderInner(){
+  $('banner').innerHTML=bannerHtml();try{$('dutybar').innerHTML=S.ready&&S.db?dutyBar():''}catch(e){$('dutybar').innerHTML=''}
+  const me=$('me');me.textContent='';{const g=document.createElement('a');g.className='btn sm ghost';g.href=GEN_URL;g.target='_blank';g.rel='noopener';g.textContent='社群發文產生器';g.style.textDecoration='none';me.appendChild(g)}if(S.me){if(S.me.avatarUrl){const i=document.createElement('img');i.src=S.me.avatarUrl;i.alt='';me.appendChild(i)}const sp=document.createElement('span');sp.textContent=(S.me.name||'你')+' · '+(S.preview?'預覽：'+ROLES[S.preview].label:roleTag());me.appendChild(sp);if(S.realOwner&&!S.preview&&S.ready){const pb=document.createElement('button');pb.className='btn sm ghost';pb.dataset.act='start-preview';pb.textContent='預覽小編畫面';me.appendChild(pb)}if(S.preview){const eb=document.createElement('button');eb.className='btn sm';eb.dataset.act='end-preview';eb.textContent='回到主管畫面';me.appendChild(eb)}}else me.textContent=S.offline?'未連線':'連線中…';
+  if(!S.isOwner&&S.tab==='overview')S.tab='home';{const ov=$('tab-overview');if(ov)ov.hidden=!S.isOwner;const st=$('tab-setup');if(st)st.textContent=S.isOwner?'設定與說明':'使用說明'}
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===S.tab)));
+  ['home','plan','task','log','activity','duty','overview','setup'].forEach(t=>{$('pane-'+t).hidden=t!==S.tab});
+  const ae=document.activeElement;const keep=ae&&ae.id&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.tagName==='SELECT')?{id:ae.id,v:ae.value,s:ae.selectionStart}:null;
+  if(!S.ready){['home','plan','task','log','activity','duty','overview'].forEach(t=>$('pane-'+t).innerHTML='<div class="empty">'+(S.offline?'無法連線，請重新整理頁面。':'載入中…')+'</div>');renderSetup();return}
+  renderHome();renderPlan();renderTask();renderLog();renderActivity();renderDuty();renderOverview();renderSetup();
+  // 重繪後保留使用者尚未儲存的輸入與游標位置
+  dirty.forEach((v,id)=>{const el=$(id);if(el&&el.type==='checkbox')el.checked=v==='1';else if(el)el.value=v});
+  if(keep){const el=$(keep.id);if(el&&el!==document.activeElement){el.focus({preventScroll:true});try{if(keep.s!=null)el.setSelectionRange(keep.s,keep.s)}catch(e){}}}
+}
+const FORM_RE=/^(p|t|pg|ex|rv|sr|v|nm|ch|ai|ac|rq|cd|ro|rs|sw|sd|rp|cp|cs|tm|mt|mtime|msw|msd|lc|lgn|lge|lgt|lv|gb|gd|rd|rc|pp)-/;
+const dirty=new Map();
+function clearDirty(re){[...dirty.keys()].forEach(id=>{if(re.test(id))dirty.delete(id)})}
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(t&&t.id&&FORM_RE.test(t.id)&&t.type!=='checkbox'&&t.type!=='file')dirty.set(t.id,t.value)},true));
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.type==='checkbox'&&t.id&&FORM_RE.test(t.id))dirty.set(t.id,t.checked?'1':'0')});
+
+/* ---------- 輪值設定（每種類型各自順序、參與人、從誰開始） ---------- */
+function rcSync(){if(!S.rcDraft)return;S.rcDraft=S.rcDraft.map((x,i)=>({name:(($('rc-n-'+i)||{}).value)??x.name,members:KEYS.filter(k=>{const el=$('rc-m-'+i+'-'+k);return el?el.checked:x.members.includes(k)}),start:(($('rc-s-'+i)||{}).value)||x.start}))}
+async function rotCfgSave(){if(!S.rcDraft||!S.rcDraft.length){toast('至少要保留一個活動類型');return}rcSync();const list=[];const names=new Set();
+  for(const x of S.rcDraft){const name=clip(x.name,30);if(!name){toast('活動類型名稱不能空白');return}if(names.has(name)){toast('活動類型名稱重複：'+name);return}names.add(name);
+    if(!x.members.length){toast(name+' 至少要勾選一位小編');return}const start=x.members.includes(x.start)?x.start:x.members[0];list.push({name,members:x.members,start})}
+  await guard(async()=>{await S.db.doc('config/rotation').set({types:list,mode:'perType',updatedAt:new Date().toISOString()});S.rcDraft=null;clearDirty(/^rc-/)},'輪值設定已儲存')}
+function rcAdd(){S.rcOpen=true;rcSync();const name=clip(($('rc-new')||{}).value,30);if(!name){toast('請輸入活動類型名稱');return}if(!S.rcDraft)S.rcDraft=[];if(S.rcDraft.some(x=>x.name===name)){toast('已有這個活動類型');return}
+  S.rcDraft.push({name,members:KEYS.slice(),start:KEYS[0]});clearDirty(/^rc-/);render()}
+function rcDel(i){S.rcOpen=true;rcSync();if(!S.rcDraft||!S.rcDraft[i])return;if(S.rcDraft.length<=1){toast('至少要保留一個活動類型');return}const n=S.rcDraft[i].name;S.rcDraft.splice(i,1);clearDirty(/^rc-/);toast('已從設定移除「'+n+'」，按「儲存所有輪值設定」後生效');render()}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='ro-type')render()});
+document.addEventListener('toggle',e=>{if(e.target&&e.target.dataset&&e.target.dataset.rc)S.rcOpen=e.target.open},true);
+
+/* ---------- 工作日誌附圖（最多 6 張） ---------- */
+const MAX_PHOTOS=6;
+function thumbsHTML(ids){return ids&&ids.length?`<div class="bar" style="margin-top:6px">${ids.map(id=>`<a href="/_blob/${esc(id)}" target="_blank" rel="noopener"><img src="/_blob/${esc(id)}" alt="附圖" class="lgimg"></a>`).join('')}</div>`:''}
+function trackThumbs(t){if(!t.from)return '';const [uid,lid,eid]=String(t.from).split('/');const l=allLogs().find(x=>x.uid===uid&&x.id===lid);const e=l&&logEntries(l).find(x=>x.id===eid);return e?thumbsHTML(e.photos):''}
+function photoPickHTML(){const pend=S.logPend||[];const n=pend.length;return `<div class="sub" style="margin-top:8px"><div class="meta">附圖（最多 ${MAX_PHOTOS} 張，選填，可以多選）</div>${n?`<div class="bar">${pend.map((x,i)=>`<span class="lgpick"><img src="${x.url}" alt="" class="lgimg"><button class="btn sm ghost" data-act="lgn-photo-del" data-i="${i}">移除</button></span>`).join('')}</div>`:''}<input type="file" id="lgn-photos" accept="image/*" multiple${n>=MAX_PHOTOS?' disabled':''}></div>`}
+function photoEditHTML(id){const st=S.logEditState&&S.logEditState.id===id?S.logEditState:{photos:[],pend:[]};const n=st.photos.length+st.pend.length;
+  return `<div class="sub" style="margin-top:8px"><div class="meta">附圖 ${n}／${MAX_PHOTOS} 張</div><div class="bar">${st.photos.map((pid,i)=>`<span class="lgpick"><img src="/_blob/${esc(pid)}" alt="" class="lgimg"><button class="btn sm ghost" data-act="lge-photo-del" data-i="${i}">移除</button></span>`).join('')}${st.pend.map((x,i)=>`<span class="lgpick"><img src="${x.url}" alt="" class="lgimg"><button class="btn sm ghost" data-act="lge-pend-del" data-i="${i}">移除</button></span>`).join('')}</div><input type="file" id="lge-photos" accept="image/*" multiple${n>=MAX_PHOTOS?' disabled':''}></div>`}
+function printPhotos(ids){return (ids||[]).map(id=>{const src=(S.printMap&&S.printMap[id])||'/_blob/'+id;return `<img src="${src}" alt="附圖" style="width:150px;margin:3px;border:1px solid #ccc">`}).join('')}
+async function shrinkImage(file){const bmp=await createImageBitmap(file);const k=Math.min(1,1280/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bmp.width*k));c.height=Math.max(1,Math.round(bmp.height*k));c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',0.82));if(!blob)throw new Error('圖片無法處理');return blob}
+async function uploadAll(blobs){if(!blobs.length)return[];if(!S.assets)throw{message:'圖片上傳功能尚未開放（Google 版建置中）'};const out=[];for(const b of blobs){const u=await S.assets.upload(b);out.push(u.id)}return out}
+async function prepPrintImages(){const from=S.prFrom||ymNow()+'-01';const to=S.prTo||today();const ks=S.prWho?[S.prWho]:KEYS;const ids=new Set();
+  allLogs().forEach(l=>{if(!ks.includes(l.role)||l.date<from||l.date>to)return;logEntries(l).forEach(e=>(e.photos||[]).forEach(id=>ids.add(id)))});
+  const map={};for(const id of ids){try{const r=await fetch('/_blob/'+id);if(!r.ok)continue;const b=await r.blob();map[id]=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(b)})}catch(e){}}
+  S.printMap=map}
+document.addEventListener('change',async e=>{const t=e.target;if(!t||!t.id||(t.id!=='lgn-photos'&&t.id!=='lge-photos'))return;const files=[...(t.files||[])];t.value='';
+  const isNew=t.id==='lgn-photos';if(!isNew&&!S.logEditState)return;
+  const arr=isNew?(S.logPend=S.logPend||[]):S.logEditState.pend;const cur=isNew?0:S.logEditState.photos.length;const room=MAX_PHOTOS-cur-arr.length;
+  if(room<=0){toast('最多 6 張圖片，請先移除再加');render();return}
+  const imgs=files.filter(f=>/^image\//.test(f.type));const todo=imgs.slice(0,room);if(imgs.length>todo.length)toast('最多 6 張，已只加入前 '+todo.length+' 張');
+  for(const f of todo){try{const blob=await shrinkImage(f);arr.push({blob,url:URL.createObjectURL(blob)})}catch(err){toast('有一張圖片無法讀取')}}
+  render()});
+/* ---------- 事件 ---------- */
+document.addEventListener('click',e=>{const tab=e.target.closest('.tab');if(tab){S.tab=tab.dataset.tab;render.pending=false;render();return}
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+  if(a==='go-tab'){S.tab=b.dataset.tab;if(b.dataset.pending)S.viewRole='PENDING';render.pending=false;render();window.scrollTo({top:0});return}
+  if(a==='start-preview'){S.preview=S.viewRole&&KEYS.includes(S.viewRole)?S.viewRole:'A';S.editPlan=null;S.tab='home';render();window.scrollTo({top:0});return}
+  if(a==='end-preview'){S.preview=null;S.editPlan=null;render();return}
+  if(S.preview&&['save-plan','del-plan','submit-month','review','create-task','approve-ext','save-progress','assign','unassign','save-team','add-member','del-member','add-video','del-video','add-ch','del-ch','save-act','toggle-act','submit-change','cancel-change','decide-change','duty-save','duty-add-sec','duty-del-sec','rot-add','rot-done','rot-cancel','rot-swap-save','rot-cfg-save','swap-submit','swap-cancel','swap-decide','rp-save','cp-add','cs-save','mt-save','mtime-save','mswap-submit','mswap-cancel','mswap-decide','lc-save','lgn-add','lge-save','lge-del','lg-submit','lg-trk','lg-kb','trk-ev','trk-new','lg-rev','lg-revall','lv-set','lv-cancel','lv-other','rot-date-save','gift-buy-save','gift-out-save'].includes(a)){toast('預覽模式只供檢視，不會存檔');return}
+  if(a!=='del-plan'&&S.confirmDel){S.confirmDel=null}
+  render.pending=false;
+  if(a==='save-plan')savePlan();else if(a==='cancel-edit'){S.editPlan=null;clearDirty(/^p-/);render()}else if(a==='edit-plan'){S.editPlan=id;clearDirty(/^p-/);render();window.scrollTo({top:0,behavior:'smooth'})}
+  else if(a==='del-plan')deletePlan(id);else if(a==='submit-month')submitMonth();else if(a==='review')review(b.dataset.role,id,b.dataset.d);
+  else if(a==='create-task')createTask();else if(a==='approve-ext')approveExt(id);else if(a==='save-progress')saveProgress(id);
+  else if(a==='add-video'){const ti=clip($('v-title').value,120),d=$('v-date').value;if(!ti||!/^\d{4}-\d{2}-\d{2}$/.test(d)){toast('請填寫影片名稱與交付日');return}const x=videoState(S.myRole,S.vmonth);saveVideo({made:true,items:[...x.items,{title:ti,date:d}].slice(-30)},/^v-/)}
+  else if(a==='del-video'){const x=videoState(S.myRole,S.vmonth);const n=Number(b.dataset.i);saveVideo({items:x.items.filter((_,i)=>i!==n)})}
+  else if(a==='add-ch'||a==='del-ch'){const k=b.dataset.role;if(!KEYS.includes(k))return;const all={};KEYS.forEach(x=>all[x]=chOf(x));
+    if(a==='add-ch'){const n=clip($('ch-new-'+k).value,40),ty=$('ch-type-'+k).value;if(!n){toast('請輸入平台名稱');return}if(all[k].some(c=>c.name===n)){toast('這個平台已經存在');return}all[k]=[...all[k],{name:n,type:CHTYPES.includes(ty)?ty:'其他'}]}
+    else{const i=Number(b.dataset.i);all[k]=all[k].filter((_,j)=>j!==i)}
+    guard(async()=>{await S.db.doc('config/channels').set(all);clearDirty(new RegExp('^ch-(new|type)-'+k+'$'))},a==='add-ch'?'已新增平台':'已移除平台')}
+  else if(a==='ai-send'){const el=$('ai-in');aiSend(el?el.value:'')}
+  else if(a==='ai-quick')aiSend(b.dataset.q);
+  else if(a==='ai-stop'){if(S.ai.ctl)S.ai.ctl.abort()}
+  else if(a==='ai-clear'){S.ai.turns=[];S.ai.err='';render()}
+  else if(a==='ai-fill')aiFill(Number(b.dataset.t),Number(b.dataset.j));
+  else if(a==='save-act')saveActivity();
+  else if(a==='edit-act'){S.actEdit=id;clearDirty(/^ac-/);render();window.scrollTo({top:0,behavior:'smooth'})}
+  else if(a==='cancel-act'){S.actEdit=null;clearDirty(/^ac-/);render()}
+  else if(a==='toggle-act')toggleActivity(id);
+  else if(a==='open-req'){S.reqFor=id;clearDirty(/^rq-/);render()}
+  else if(a==='close-req'){S.reqFor=null;clearDirty(/^rq-/);render()}
+  else if(a==='submit-change')submitChange(id);
+  else if(a==='cancel-change')cancelChange(id);
+  else if(a==='decide-change')decideChange(b.dataset.role,id,b.dataset.d);
+  else if(a==='duty-edit'){const sec=dutySecs().at(Number(b.dataset.i));if(!sec)return;S.dutyEdit=Number(b.dataset.i);S.dutyDraft=JSON.parse(JSON.stringify(cleanSec(sec)));S.dutyDelConfirm=false;render()}
+  else if(a==='duty-cancel'){S.dutyEdit=null;S.dutyDraft=null;S.dutyDelConfirm=false;render()}
+  else if(a==='duty-add-row'){const x=S.dutyDraft;if(x){x.rows.push(x.cols.map(()=>''));render()}}
+  else if(a==='duty-del-row'){const x=S.dutyDraft;if(x){x.rows.splice(Number(b.dataset.i),1);render()}}
+  else if(a==='duty-add-col'){const x=S.dutyDraft;if(x){x.cols.push('新欄位');x.rows.forEach(r=>r.push(''));render()}}
+  else if(a==='duty-del-col'){const x=S.dutyDraft;if(x&&x.cols.length>1){x.cols.pop();x.rows.forEach(r=>r.pop());render()}}
+  else if(a==='duty-save'){const x=S.dutyDraft;if(!x||!x.title.trim()){toast('請填寫區塊標題');return}const secs=dutySecs().map(cleanSec);const i=S.dutyEdit;const old=secs.at(i);secs.splice(i,1,cleanSec(x));const t=x.title;S.dutyEdit=null;S.dutyDraft=null;saveDuties(secs,'主管修改「'+t+'」'+(old&&old.title!==t?'（原「'+old.title+'」）':''))}
+  else if(a==='duty-del-sec'){if(!S.dutyDelConfirm){S.dutyDelConfirm=true;render();return}const secs=dutySecs().map(cleanSec);const i=S.dutyEdit;const old=secs.at(i);secs.splice(i,1);S.dutyEdit=null;S.dutyDraft=null;S.dutyDelConfirm=false;saveDuties(secs,'主管刪除「'+(old?old.title:'')+'」')}
+  else if(a==='duty-add-sec'){const secs=dutySecs().map(cleanSec);secs.push({title:'新區塊',role:'',note:'',cols:['項目','內容'],rows:[['','']]});saveDuties(secs,'主管新增區塊').then(()=>{S.dutyEdit=secs.length-1;S.dutyDraft=JSON.parse(JSON.stringify(cleanSec(secs.at(-1))));render()})}
+  else if(a==='rp-save')replySave();
+  else if(a==='mt-save')meetCfgSave();
+  else if(a==='lg-mode'){S.logMode=b.dataset.v;S.trkOpen=null;render()}
+  else if(a==='lg-day'){const n=Number(b.dataset.n);S.logDate=n?dAdd(S.logDate,n):today();S.logEdit=null;render()}
+  else if(a==='lgv-day'){const n=Number(b.dataset.n);S.logView=n?dAdd(S.logView,n):today();render()}
+  else if(a==='lg-goto'){S.logDate=b.dataset.d;S.logMode='mine';S.logEdit=null;render();window.scrollTo({top:0,behavior:'smooth'})}
+  else if(a==='lgn-add')logAdd();
+  else if(a==='lge-open'){const en=logEntries(logOf(S.myRole,S.logDate)).find(x=>x.id===b.dataset.id);S.logEdit=b.dataset.id;S.logEditState={id:b.dataset.id,photos:[...((en&&en.photos)||[])],pend:[]};render()}
+  else if(a==='lge-cancel'){S.logEdit=null;S.logEditState=null;render()}
+  else if(a==='lgn-photo-del'){S.logPend=(S.logPend||[]).filter((_,i)=>i!==Number(b.dataset.i));render()}
+  else if(a==='lge-photo-del'){if(S.logEditState)S.logEditState.photos.splice(Number(b.dataset.i),1);render()}
+  else if(a==='lge-pend-del'){if(S.logEditState)S.logEditState.pend.splice(Number(b.dataset.i),1);render()}
+  else if(a==='lge-save')logEditSave(b.dataset.id);
+  else if(a==='lge-del')logDel(b.dataset.id);
+  else if(a==='lg-submit')logSubmit();
+  else if(a==='lg-trk')logToTrack(b.dataset.uid,b.dataset.lid,b.dataset.eid);
+  else if(a==='lg-kb')logFlag(b.dataset.uid,b.dataset.lid,b.dataset.eid,{kb:b.dataset.v==='1'},b.dataset.v==='1'?'已加入知識庫':'已移出知識庫');
+  else if(a==='trk-open'){S.trkOpen=b.dataset.key||null;render()}
+  else if(a==='trk-ev')trkEvent(b.dataset.key,b.dataset.type);
+  else if(a==='trk-new')trkNew();
+  else if(a==='lg-rev')logReview(b.dataset.role,S.logView,b.dataset.v);
+  else if(a==='lg-revall')logReviewAll(S.logView);
+  else if(a==='lc-save')logComment(b.dataset.role,S.logView);
+  else if(a==='lv-set')leaveSet(b.dataset.role,b.dataset.d,false);
+  else if(a==='lv-cancel')leaveSet(b.dataset.role,b.dataset.d,true);
+  else if(a==='lv-other')leaveSet(($('lv-role')||{}).value,($('lv-date')||{}).value,false);
+  else if(a==='lg-dl')logDownload();
+  else if(a==='mtime-save')meetTimeSave(id);
+  else if(a==='mswap-open'){S.meetReqFor=id;render()}else if(a==='mswap-close'){S.meetReqFor=null;render()}
+  else if(a==='mswap-submit')meetSwapSubmit(id);
+  else if(a==='mswap-cancel')guard(()=>S.db.doc('staff/'+S.myId+'/meetSwaps/'+id).delete(),'已撤回申請');
+  else if(a==='mswap-decide')meetSwapDecide(b.dataset.role,id,b.dataset.d);
+  else if(a==='cp-add')complaintAdd();
+  else if(a==='cs-save')complaintStatus(id);
+  else if(a==='rot-add')rotAdd();
+  else if(a==='rot-date-open'){S.rotDateFor=b.dataset.id;render()}
+  else if(a==='rot-date-close'){S.rotDateFor=null;render()}
+  else if(a==='rot-date-save')rotDateSave(b.dataset.id);
+  else if(a==='gift-buy-save')giftBuySave();
+  else if(a==='gift-out-save')giftOutSave();
+  else if(a==='rot-done')rotStatus(id,'已完成');
+  else if(a==='rot-cancel')rotStatus(id,'取消');
+  else if(a==='rot-swap-open'){S.rotSwapFor=id;render()}else if(a==='rot-swap-close'){S.rotSwapFor=null;render()}
+  else if(a==='rot-swap-save')rotSwapSave(id);
+  else if(a==='rot-cfg-save')rotCfgSave();
+  else if(a==='rc-add')rcAdd();
+  else if(a==='rc-del')rcDel(Number(b.dataset.i));
+  else if(a==='swap-open'){S.rotReqFor=id;render()}else if(a==='swap-close'){S.rotReqFor=null;render()}
+  else if(a==='swap-submit')swapSubmit(id);
+  else if(a==='swap-cancel')swapCancel(id);
+  else if(a==='swap-decide')swapDecide(b.dataset.role,id,b.dataset.d);
+  else if(a==='save-team'){const o={};KEYS.forEach(k=>{const e=$('nm-'+k);o[k]=clip(e?e.value:(S.staffNames[k]||''),20)});const now=new Date().toISOString();const prev=teamList();
+    const members=KEYS.map(k=>({key:k,domain:clip(($('tm-d-'+k)||{}).value||'',40),job:clip(($('tm-j-'+k)||{}).value||'',2000)}));
+    const ch=members.filter(m=>{const q=prev.find(x=>x.key===m.key)||{};return (q.domain||ROLES[m.key]._d||'')!==m.domain||(q.job||'')!==m.job}).map(m=>m.key);
+    guard(async()=>{await S.db.doc('config/names').set(o);await S.db.doc('config/team').set({members,updatedAt:now,history:hist(S.team&&S.team.history,{at:now,what:'主管更新小編名單'+(ch.length?'（'+ch.join('、')+' 的領域或工作內容）':'')})});clearDirty(/^(nm|tm)-/)},'已儲存')}
+  else if(a==='add-member'){const k='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').find(x=>!KEYS.includes(x));if(!k){toast('已達人數上限');return}const now=new Date().toISOString();const members=teamList().map(m=>({key:m.key,domain:m.domain||ROLES[m.key].domain||'',job:m.job||''}));members.push({key:k,domain:'',job:''});
+    guard(()=>S.db.doc('config/team').set({members,updatedAt:now,history:hist(S.team&&S.team.history,{at:now,what:'主管新增 '+k+' 小編'})}),'已新增 '+k+' 小編，請填姓名與工作內容')}
+  else if(a==='del-member'){const k=b.dataset.role;if(BASE_KEYS.includes(k))return;if(S.delMember!==k){S.delMember=k;render();return}S.delMember=null;const now=new Date().toISOString();const members=teamList().filter(m=>m.key!==k).map(m=>({key:m.key,domain:m.domain||ROLES[m.key].domain||'',job:m.job||''}));
+    guard(()=>S.db.doc('config/team').set({members,updatedAt:now,history:hist(S.team&&S.team.history,{at:now,what:'主管移除 '+k+' 小編'})}),'已移除 '+k+' 小編')}
+  else if(a==='gen-copy'){const p=(S.plans[b.dataset.role]||[]).find(x=>x.id===id);if(p){const t='主題：'+p.title+'\n平台：'+p.channel+'｜形式：'+p.format+'｜預計發布：'+p.date+'\n目標受眾：'+(p.audience||'')+'\n企劃目的：'+(p.goal||'')+(p.idea?'\n核心構想：'+p.idea:'')+(p.reviewer?'\n審稿人：'+p.reviewer:'');try{navigator.clipboard.writeText(t).then(()=>toast('已複製企劃，請在產生器的「主題／素材」貼上'),()=>toast('無法自動複製，請手動複製企劃內容'))}catch(e){toast('無法自動複製，請手動複製企劃內容')}}}
+  else if(a==='ppl-save'){const k=b.dataset.role;const em=(($('pp-e-'+k)||{}).value||'').trim();const nm=(($('pp-n-'+k)||{}).value||'').trim();const st=(($('pp-s-'+k)||{}).value)==='停用'?'停用':'啟用';guard(async()=>{await window.hchPeopleSave({key:k,email:em,name:nm,status:st});clearDirty(/^pp-/)},'已儲存')}
+  else if(a==='import-seed'){guard(async()=>{const r=await fetch('seed.json',{cache:'no-store'});if(!r.ok)throw new Error('找不到 seed.json');const items=await r.json();const n=await window.hchImport(items);toast('已匯入 '+n+' 筆')})}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='sel-month'||t.id==='sel-month2'){if(/^\d{4}-\d{2}$/.test(t.value)){S.month=t.value;render.pending=false;render()}}else if(t.id==='sel-preview'&&KEYS.includes(t.value)){S.preview=t.value;S.editPlan=null;render()}else if(t.id==='ro-type'){render()}else if(t.id==='sel-vmonth'){if(/^\d{4}-\d{2}$/.test(t.value)){S.vmonth=t.value;render()}}else if(t.id==='vm-made'&&S.myRole){saveVideo({made:t.checked})}else if(t.id==='sel-role'){S.viewRole=t.value;render()}else if(t.id==='sel-me'&&S.myRoles.includes(t.value)){S.myRole=t.value;S.editPlan=null;S.ai.turns=[];clearDirty(/^(p|pg|v)-/);try{localStorage.setItem('hch-me',t.value)}catch(e){}render.pending=false;render()}else if(t.id==='sel-tf'){S.taskFilter=t.value;render()}});
+document.addEventListener('input',async e=>{const t=e.target;if(!t.classList.contains('role-search')||!S.user)return;const role=t.dataset.role;const box=$('pk-'+role);
+  const hits=await S.user.search(t.value.trim());box.textContent='';
+  hits.slice(0,6).forEach(p=>{const btn=document.createElement('button');btn.type='button';btn.dataset.act='assign';btn.dataset.role=role;btn.dataset.uid=p.id;const i=document.createElement('img');i.src=p.avatarUrl;i.alt='';const s=document.createElement('span');s.textContent=p.name+(p.guest?'（外部）':'');btn.append(i,s);box.appendChild(btn)})});
+document.addEventListener('focusin',async e=>{const t=e.target;if(t.classList&&t.classList.contains('role-search')&&S.user&&!t.value){const hits=await S.user.search('');const box=$('pk-'+t.dataset.role);box.textContent='';hits.slice(0,6).forEach(p=>{const btn=document.createElement('button');btn.type='button';btn.dataset.act='assign';btn.dataset.role=t.dataset.role;btn.dataset.uid=p.id;const i=document.createElement('img');i.src=p.avatarUrl;i.alt='';const s=document.createElement('span');s.textContent=p.name;btn.append(i,s);box.appendChild(btn)})}});
+
+/* ---------- 訂閱 ---------- */
+function subStaff(){staffUnsubs.forEach(u=>u());staffUnsubs=[];S.plans=mapOf(1);S.progress=mapOf(0);S.months=mapOf(0);S.videos=mapOf(0);S.changes=mapOf(1);S.swaps=mapOf(1);S.complaints=mapOf(1);S.cstatus={};S.meetSwaps=mapOf(1);S.meetTimesBy={};S.logsBy={};S.tracksBy={};S.tevBy={};S.leavesBy={};S.giftsBy={};
+  const uids=[...new Set(KEYS.map(k=>S.roles[k]).filter(Boolean))];
+  uids.forEach(uid=>{const ks=KEYS.filter(k=>S.roles[k]===uid);const base='staff/'+uid;const pick=r=>ks.includes(r)?r:(ks.length===1?ks[0]:null);
+    staffUnsubs.push(S.db.collection(base+'/plans').onSnapshot(q=>{ks.forEach(k=>S.plans[k]=[]);q.docs.forEach(d=>{const v=d.data();const k=pick(v.role);if(k)S.plans[k].push({id:d.id,...v})});render()},()=>{}));
+    staffUnsubs.push(S.db.collection(base+'/progress').onSnapshot(q=>{const o={};q.docs.forEach(d=>o[d.id]=d.data());ks.forEach(k=>S.progress[k]=o);render()},()=>{}));
+    staffUnsubs.push(S.db.collection(base+'/logs').onSnapshot(q=>{S.logsBy[uid]=q.docs.map(d=>({...d.data(),id:d.id,uid}));render()},()=>{}));
+    staffUnsubs.push(S.db.collection(base+'/tracks').onSnapshot(q=>{S.tracksBy[uid]=q.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{}));
+    staffUnsubs.push(S.db.collection(base+'/trackEvents').onSnapshot(q=>{S.tevBy[uid]=q.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{}));
+    staffUnsubs.push(S.db.collection(base+'/leaves').onSnapshot(q=>{S.leavesBy[uid]=q.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{}));
+    staffUnsubs.push(S.db.collection(base+'/giftOut').onSnapshot(q=>{S.giftsBy[uid]=q.docs.map(d=>({...d.data(),id:d.id,uid}));render()},()=>{}));
+    staffUnsubs.push(S.db.collection(base+'/meetTimes').onSnapshot(q=>{S.meetTimesBy[uid]=q.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{}));
+    staffUnsubs.push(S.db.collection(base+'/meetSwaps').onSnapshot(q=>{ks.forEach(k=>S.meetSwaps[k]=[]);q.docs.forEach(d=>{const v=d.data();const k=pick(v.role);if(k)S.meetSwaps[k].push({id:d.id,...v})});render()},()=>{}));
+    staffUnsubs.push(S.db.collection(base+'/complaints').onSnapshot(q=>{ks.forEach(k=>S.complaints[k]=[]);q.docs.forEach(d=>{const v=d.data();const k=pick(v.role);if(k)S.complaints[k].push({id:d.id,...v})});render()},()=>{}));
+    staffUnsubs.push(S.db.collection(base+'/cstatus').onSnapshot(q=>{q.docs.forEach(d=>{S.cstatus[d.id]=d.data()});render()},()=>{}));
+    staffUnsubs.push(S.db.collection(base+'/swaps').onSnapshot(q=>{ks.forEach(k=>S.swaps[k]=[]);q.docs.forEach(d=>{const v=d.data();const k=pick(v.role);if(k)S.swaps[k].push({id:d.id,...v})});render()},()=>{}));
+    staffUnsubs.push(S.db.collection(base+'/changes').onSnapshot(q=>{ks.forEach(k=>S.changes[k]=[]);q.docs.forEach(d=>{const v=d.data();const k=pick(v.role);if(k)S.changes[k].push({id:d.id,...v})});render()},()=>{}));
+    staffUnsubs.push(S.db.collection(base+'/videos').onSnapshot(q=>{ks.forEach(k=>S.videos[k]={});q.docs.forEach(d=>{const v=d.data();const k=pick(v.role);if(k&&v.month)S.videos[k][v.month]=v});render()},()=>{}));
+    staffUnsubs.push(S.db.collection(base+'/months').onSnapshot(q=>{ks.forEach(k=>S.months[k]={});q.docs.forEach(d=>{const v=d.data();const k=pick(v.role);if(k&&v.month)S.months[k][v.month]=v});render()},()=>{}));
+  })}
+async function start(){
+  render();
+  const c=window.claude;if(!c||!c.use){S.offline=true;render();return}
+  const [db,user,sample,dl,assets]=await Promise.all([c.use('db'),c.use('user'),c.use('sample'),c.use('downloads'),Promise.resolve().then(()=>c.use('assets')).catch(()=>null)]);S.sample=sample;S.dl=dl;S.assets=assets;
+  if(!db){S.offline=true;render();return}
+  S.db=db;S.user=user;S.people=window.__people||[];window.onPeople=l=>{S.people=l;render()};
+  if(user){S.me=await user.me();S.myId=S.me.id;S.isOwner=S.me.isOwner;S.realOwner=S.me.isOwner}
+  const timer=setTimeout(()=>{S.stale=true;render()},10000);
+  db.doc('config/team').onSnapshot(snap=>{S.team=snap.exists?snap.data():null;applyTeam();render()},()=>{});
+  db.doc('config/roles').onSnapshot(snap=>{S.rolesRaw=snap.exists?snap.data():{};applyRoles();
+    if(!snap.metadata.fromCache){clearTimeout(timer);S.stale=false}S.ready=true;render()},()=>{clearTimeout(timer);S.ready=true;render()});
+  db.collection('tracks').onSnapshot(q=>{S.rootTracks=q.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
+  db.collection('trackEvents').onSnapshot(q=>{S.rootTev=q.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
+  db.collection('giftBuys').onSnapshot(q=>{S.giftBuys=q.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
+  db.collection('leaves').onSnapshot(q=>{S.rootLeaves=q.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
+  db.collection('logComments').onSnapshot(q=>{const o={};q.docs.forEach(d=>o[d.id]=d.data());S.lcom=o;render()},()=>{});
+  db.doc('config/meetings').onSnapshot(snap=>{S.meetCfg=snap.exists?snap.data():null;render()},()=>{});
+  db.collection('meetDecisions').onSnapshot(q=>{const o={};q.docs.forEach(d=>o[d.id]=d.data());S.mdec=o;render()},()=>{});
+  db.doc('config/replyDuty').onSnapshot(snap=>{S.replyCfg=snap.exists?snap.data():null;render()},()=>{});
+  db.doc('config/rotation').onSnapshot(snap=>{S.rotCfg=snap.exists?snap.data():null;render()},()=>{});
+  db.collection('rotations').onSnapshot(q=>{S.rotations=q.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
+  db.collection('swapDecisions').onSnapshot(q=>{const o={};q.docs.forEach(d=>o[d.id]=d.data());S.sdec=o;render()},()=>{});
+  db.collection('activities').onSnapshot(q=>{S.activities=q.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
+  db.collection('changeDecisions').onSnapshot(q=>{const o={};q.docs.forEach(d=>o[d.id]=d.data());S.cdec=o;render()},()=>{});
+  db.collection('directions').onSnapshot(q=>{const o={};q.docs.forEach(d=>{if(/^\d{4}-\d{2}$/.test(d.id))o[d.id]=d.data()});S.directions=o;render()},()=>{});
+  db.doc('config/duties').onSnapshot(snap=>{S.duties=snap.exists?snap.data():null;render()},()=>{});
+  db.doc('config/channels').onSnapshot(snap=>{S.channels=snap.exists?snap.data():null;render()},()=>{});
+  db.doc('config/names').onSnapshot(snap=>{S.namesRaw=snap.exists?snap.data():{};applyNames();render()},()=>{});
+  db.collection('tasks').onSnapshot(q=>{S.tasks=q.docs.map(d=>({id:d.id,...d.data()})).filter(t=>KEYS.includes(t.owner));render()},()=>{});
+  db.collection('reviews').onSnapshot(q=>{const o={};q.docs.forEach(d=>o[d.id]=d.data());S.reviews=o;render()},()=>{});
+}
+start();
+})();
+</script>
+
+</body></html>
