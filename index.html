@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>宏其行銷工作台（登入測試）</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    body { font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif; color: #17303a; background: #f3f6f6; margin: 0; }
+    .wrap { max-width: 560px; margin: 40px auto; padding: 0 16px; }
+    .box { background: #fff; border: 1px solid #d9e3e5; border-radius: 12px; padding: 20px; }
+    h2 { margin: 0 0 12px; }
+    #out { margin-top: 14px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="box">
+      <h2>宏其行銷工作台（登入測試）</h2>
+      <p>請按下方按鈕，用您的 Google 帳號登入。</p>
+      <div id="btn"></div>
+      <p id="out"></p>
+    </div>
+  </div>
+  <script>
+    var CLIENT_ID = '1077547292211-e06q8je8gceb6d6b3pss6jgtvk4e0gr2.apps.googleusercontent.com';
+    var API_URL = 'https://script.google.com/macros/s/AKfycbx11H3jXC_oMv1X1ai1rxDCHi0xyEF00yHLEfyRs1oiPFVZRbMmoU2dxSm4mbm4IqTmZg/exec';
+    var out = document.getElementById('out');
+    function show(t) { out.textContent = t; }
+
+    // 以 text/plain 送出 JSON，避免瀏覽器的 CORS 預檢（Apps Script 不處理 OPTIONS）
+    function api(action, idToken, extra) {
+      return fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ action: action, idToken: idToken }, extra || {}))
+      }).then(function (r) { return r.json(); });
+    }
+
+    function onCredential(res) {
+      show('驗證中…');
+      api('whoami', res.credential).then(function (d) {
+        if (!d.ok) { show('失敗：' + d.error); return; }
+        var u = d.user;
+        if (u.role === '已停用') show('此帳號（' + u.email + '）已停用，請洽主管。');
+        else if (u.role === '未登記') show('已登入：' + u.email + '，但還沒在「人員」工作表登記。');
+        else show('登入成功：' + u.name + '（' + u.key + '｜' + u.role + '）');
+      }).catch(function (e) { show('連線失敗：' + e.message); });
+    }
+
+    (function init(tries) {
+      if (!(window.google && google.accounts && google.accounts.id)) {
+        if (tries > 50) { show('Google 登入元件載入失敗，請重新整理。'); return; }
+        return setTimeout(function () { init(tries + 1); }, 200);
+      }
+      google.accounts.id.initialize({ client_id: CLIENT_ID, callback: onCredential });
+      google.accounts.id.renderButton(document.getElementById('btn'), { theme: 'outline', size: 'large', locale: 'zh-TW' });
+    })(0);
+  </script>
+</body>
+</html>
