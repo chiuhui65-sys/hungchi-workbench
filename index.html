@@ -913,12 +913,12 @@ function complaintCard(){const me=S.myRole&&!S.isOwner?S.myRole:null;const list=
     return e+'</article>'}).join('')}</div>`:'<div class="empty" style="margin-top:10px">目前沒有轉交的客訴。</div>';
   return h+'</div>'}
 /* ---------- 行銷會議（小會／大會）輪值 ---------- */
-const MT_DEFAULT=[{id:'small',name:'行銷小會'},{id:'big',name:'行銷大會'}];
+const MT_DEFAULT=[{id:'small',name:'行銷會議'}];
 function mCfg(){const c=S.meetCfg||{};const mem=Array.isArray(c.members)?c.members.filter(k=>KEYS.includes(k)):[];const members=mem.length?mem:BASE_KEYS.filter(k=>KEYS.includes(k));const as=c.assign&&typeof c.assign==='object'?c.assign:{};const ats=c.at&&typeof c.at==='object'?c.at:{};
   const win=Array.from({length:11},(_,i)=>ymAdd(ymNow(),i-2));
   return{members,types:MT_DEFAULT.map(t=>{const raw=as[t.id]&&typeof as[t.id]==='object'?as[t.id]:{};const at=ats[t.id]&&typeof ats[t.id]==='object'?ats[t.id]:{};const assign={...raw};win.forEach(m=>{assign[m]=effWho('meet',t.id,m,members,raw[m],at[m])});return{...t,members,raw,at,assign}})}}
 const meetTimes=()=>Object.values(S.meetTimesBy).flat();
-function meetTime(tid,m){return meetTimes().filter(x=>x.type===tid&&x.month===m).sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt))).at(0)||null}
+function meetTime(tid,m){return meetTimes().filter(x=>(x.type===tid||(tid==='small'&&x.type==='big'))&&x.month===m).sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt))).at(0)||null}
 const fmtDT=v=>v?String(v).replace('T',' '):'';
 function meetSwapList(){const out=[];KEYS.forEach(k=>(S.meetSwaps[k]||[]).forEach(r=>{const uid=S.roles[k];out.push({k,r,uid,d:S.mdec[uid+'__'+r.id]})}));return out.sort((a,b)=>String(b.r.createdAt).localeCompare(String(a.r.createdAt)))}
 async function meetCfgSave(){const c=S.meetCfg||{};const cfg=mCfg();const months=[0,1,2,3,4,5].map(i=>ymAdd(ymNow(),i));const now=new Date().toISOString();const changes=[];const assign={};
@@ -938,7 +938,7 @@ async function meetSwapDecide(k,cid,decision){const x=meetSwapList().find(z=>z.k
       await S.db.doc('config/meetings').set({members:cfg.members,assign,at:c.at||{},updatedAt:now,history:hist(c.history,{at:now,what:'核准 '+nameOf(k)+' 更換申請：'+x.r.label+' '+(old?nameOf(old):'未設定')+' → '+nameOf(to)+'（原因：'+(x.r.reason||'')+'）'})})}
     await S.db.doc('meetDecisions/'+x.uid+'__'+cid).set({decision,comment,to:decision==='同意'?to:'',at:now});dirty.delete('msd-'+k+'-'+cid)},decision==='同意'?'已同意更換':'已回覆不同意')}
 function meetingCard(){const cfg=mCfg();const owner=S.isOwner;const me=S.myRole&&!S.isOwner?S.myRole:null;const months=[0,1,2,3,4,5].map(i=>ymAdd(ymNow(),i));const sw=meetSwapList();const c=S.meetCfg||{};
-  let h=`<div class="card"><h2>行銷會議輪值</h2><p class="note">每月的行銷小會與行銷大會由 ${esc(cfg.members.map(k=>nameOf(k)).join('、'))} 輪流負責，系統依序預設每月負責人（主管可改某月）。輪到的人填寫開會時間；要換人，輪到的人自己按「換人」，立即生效並留紀錄，不需主管同意。</p>
+  let h=`<div class="card"><h2>行銷會議輪值</h2><p class="note">每月的行銷會議由 ${esc(cfg.members.map(k=>nameOf(k)).join('、'))} 輪流負責，系統依序預設每月負責人（主管可改某月）。輪到的人填寫開會時間；要換人，輪到的人自己按「換人」，立即生效並留紀錄，不需主管同意。</p>
   <div class="scroll" style="margin-top:8px"><table><thead><tr><th>月份</th>${cfg.types.map(t=>`<th>${esc(t.name)}</th>`).join('')}</tr></thead><tbody>${months.map(m=>`<tr><td>${esc(m)}${m===ymNow()?'（本月）':''}</td>${cfg.types.map(t=>{const w=KEYS.includes(t.assign[m])?t.assign[m]:null;const mt=meetTime(t.id,m);const tm=mt?`<div class="note">${esc(fmtDT(mt.datetime))}${mt.place?' · '+esc(mt.place):''}</div>`:'';
     const au=autoWho(cfg.members,m);const sw=isSwp('meet',t.id,m,cfg.members,t.raw[m],t.at[m]);
     if(owner){const cur=dswCur(t.raw[m],w,au);return `<td><select id="mt-${t.id}-${m}" style="width:auto"><option value=""${cur===''?' selected':''}>自動輪（${esc(nameOf(au))}）</option>${cfg.members.map(k=>`<option value="${k}"${cur===k?' selected':''}>${esc(nameOf(k))}</option>`).join('')}</select>${sw?' <span class="pill p-warn">已調換</span>':''}${tm}</td>`}
