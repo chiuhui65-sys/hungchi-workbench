@@ -121,6 +121,7 @@ th{font-size:12px;color:var(--muted);font-weight:700}
     <button class="tab" role="tab" id="tab-task" data-tab="task" aria-selected="false">工作追蹤</button>
     <button class="tab" role="tab" id="tab-log" data-tab="log" aria-selected="false">工作日誌</button>
     <button class="tab" role="tab" id="tab-activity" data-tab="activity" aria-selected="false">輪值與活動</button>
+    <button class="tab" role="tab" id="tab-mailbox" data-tab="mailbox" aria-selected="false">信箱收案</button>
     <button class="tab" role="tab" id="tab-duty" data-tab="duty" aria-selected="false">工作職責</button>
     <button class="tab" role="tab" id="tab-overview" data-tab="overview" aria-selected="false">主管總覽</button>
     <button class="tab" role="tab" id="tab-setup" data-tab="setup" aria-selected="false">設定與說明</button>
@@ -135,6 +136,7 @@ th{font-size:12px;color:var(--muted);font-weight:700}
   <section id="pane-task" class="stack" hidden></section>
   <section id="pane-log" class="stack" hidden></section>
   <section id="pane-activity" class="stack" hidden></section>
+  <section id="pane-mailbox" class="stack" hidden></section>
   <section id="pane-duty" class="stack" hidden></section>
   <section id="pane-overview" class="stack" hidden></section>
   <section id="pane-setup" class="stack" hidden></section>
@@ -427,7 +429,7 @@ const clip=(v,n)=>String(v==null?'':v).trim().slice(0,n);
 const opts=(list,sel)=>list.map(v=>`<option${v===sel?' selected':''}>${esc(v)}</option>`).join('');
 const $=id=>document.getElementById(id);
 
-const S={db:null,user:null,myId:null,me:null,isOwner:false,ready:false,stale:false,offline:false,
+const S={mbBy:{},mbNotesBy:{},mbCfg:null,mbF:{},mbCur:null,mbDraft:null,mbExp:false,mbDelConfirm:false,mbSM:null,db:null,user:null,myId:null,me:null,isOwner:false,ready:false,stale:false,offline:false,
   roles:{},names:{},staffNames:{},logsBy:{},lcom:{},logDate:ymd(new Date()),logDraft:null,logMode:'mine',logEdit:null,trkOpen:null,trkFilter:'追蹤中',trkWho:'',kbQ:'',prWho:'',prFrom:'',prTo:'',dl:null,giftBuys:[],giftsBy:{},rotDateFor:null,tracksBy:{},tevBy:{},leavesBy:{},rootTracks:[],rootTev:[],rootLeaves:[],logView:ymd(new Date()),meetCfg:null,meetTimesBy:{},meetSwaps:{A:[],B:[],C:[]},mdec:{},meetReqFor:null,team:null,rolesRaw:null,namesRaw:null,delMember:null,replyCfg:null,complaints:{A:[],B:[],C:[]},cstatus:{},rotCfg:null,rotations:[],swaps:{A:[],B:[],C:[]},sdec:{},rotSwapFor:null,rotReqFor:null,rotCancel:null,duties:null,dutyEdit:null,dutyDraft:null,dutyDelConfirm:false,activities:[],changes:{A:[],B:[],C:[]},cdec:{},actEdit:null,reqFor:null,confirmCancel:null,channels:null,sample:null,ai:{turns:[],busy:false,ctl:null,stream:'',err:'',off:false},directions:{},myRole:null,myRoles:[],videos:{A:{},B:{},C:{}},vmonth:ymd(new Date()).slice(0,7),plans:{A:[],B:[],C:[]},progress:{A:{},B:{},C:{}},months:{A:{},B:{},C:{}},
   tasks:[],reviews:{},tab:'home',month:nextMonth(),viewRole:'PENDING',editPlan:null,confirmDel:null,taskFilter:'open',busy:false};
 let staffUnsubs=[];let rolesKey='';
@@ -1227,15 +1229,15 @@ function renderInner(){
   const me=$('me');me.textContent='';if(S.me){if(S.me.avatarUrl){const i=document.createElement('img');i.src=S.me.avatarUrl;i.alt='';me.appendChild(i)}const sp=document.createElement('span');sp.textContent=(S.me.name||'你')+' · '+(S.preview?'預覽：'+nameOf(S.preview):roleTag());me.appendChild(sp);if(S.realOwner&&!S.preview&&S.ready){const pb=document.createElement('button');pb.className='btn sm ghost';pb.dataset.act='start-preview';pb.textContent='預覽小編畫面';me.appendChild(pb)}if(S.preview){const eb=document.createElement('button');eb.className='btn sm';eb.dataset.act='end-preview';eb.textContent='回到主管畫面';me.appendChild(eb)}}else me.textContent=S.offline?'未連線':'連線中…';
   if(!S.isOwner&&S.tab==='overview')S.tab='home';{const ov=$('tab-overview');if(ov)ov.hidden=!S.isOwner;const st=$('tab-setup');if(st)st.textContent=S.isOwner?'設定與說明':'使用說明'}
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===S.tab)));
-  ['home','plan','task','log','activity','duty','overview','setup'].forEach(t=>{$('pane-'+t).hidden=t!==S.tab});
+  ['home','plan','task','log','activity','mailbox','duty','overview','setup'].forEach(t=>{$('pane-'+t).hidden=t!==S.tab});
   const ae=document.activeElement;const keep=ae&&ae.id&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.tagName==='SELECT')?{id:ae.id,v:ae.value,s:ae.selectionStart}:null;
-  if(!S.ready){['home','plan','task','log','activity','duty','overview'].forEach(t=>$('pane-'+t).innerHTML='<div class="empty">'+(S.offline?'無法連線，請重新整理頁面。':'載入中…')+'</div>');renderSetup();return}
-  renderHome();renderPlan();renderTask();renderLog();renderActivity();renderDuty();renderOverview();renderSetup();
+  if(!S.ready){['home','plan','task','log','activity','mailbox','duty','overview'].forEach(t=>$('pane-'+t).innerHTML='<div class="empty">'+(S.offline?'無法連線，請重新整理頁面。':'載入中…')+'</div>');renderSetup();return}
+  renderHome();renderPlan();renderTask();renderLog();renderActivity();if(S.tab==='mailbox')renderMailbox();renderDuty();renderOverview();renderSetup();
   // 重繪後保留使用者尚未儲存的輸入與游標位置
   dirty.forEach((v,id)=>{const el=$(id);if(el&&el.type==='checkbox')el.checked=v==='1';else if(el)el.value=v});
   if(keep){const el=$(keep.id);if(el&&el!==document.activeElement){el.focus({preventScroll:true});try{if(keep.s!=null)el.setSelectionRange(keep.s,keep.s)}catch(e){}}}
 }
-const FORM_RE=/^(p|t|pg|ex|rv|sr|v|nm|ch|ai|ac|rq|cd|ro|rs|sw|sd|rp|cp|cs|tm|mt|mtime|msw|msd|lc|lgn|lge|lgt|lv|gb|gd|rd|rc|pp|dsw)-/;
+const FORM_RE=/^(p|t|pg|ex|rv|sr|v|nm|ch|ai|ac|rq|cd|ro|rs|sw|sd|rp|cp|cs|tm|mt|mtime|msw|msd|lc|lgn|lge|lgt|lv|gb|gd|rd|rc|mb|mbx|pp|dsw)-/;
 const dirty=new Map();
 function clearDirty(re){[...dirty.keys()].forEach(id=>{if(re.test(id))dirty.delete(id)})}
 ['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(t&&t.id&&FORM_RE.test(t.id)&&t.type!=='checkbox'&&t.type!=='file')dirty.set(t.id,t.value)},true));
@@ -1281,7 +1283,7 @@ document.addEventListener('click',e=>{const tab=e.target.closest('.tab');if(tab)
   if(a==='go-tab'){S.tab=b.dataset.tab;if(b.dataset.pending)S.viewRole='PENDING';render.pending=false;render();window.scrollTo({top:0});return}
   if(a==='start-preview'){S.preview=S.viewRole&&KEYS.includes(S.viewRole)?S.viewRole:'A';S.editPlan=null;S.tab='home';render();window.scrollTo({top:0});return}
   if(a==='end-preview'){S.preview=null;S.editPlan=null;render();return}
-  if(S.preview&&['save-plan','del-plan','submit-month','review','create-task','approve-ext','save-progress','assign','unassign','save-team','add-member','del-member','add-video','del-video','add-ch','del-ch','save-act','toggle-act','submit-change','cancel-change','decide-change','duty-save','duty-add-sec','duty-del-sec','rot-add','rot-done','rot-cancel','rot-swap-save','rot-cfg-save','swap-submit','swap-cancel','swap-decide','rp-save','cp-add','cs-save','mt-save','mtime-save','mswap-submit','mswap-cancel','mswap-decide','lc-save','lgn-add','lge-save','lge-del','lg-submit','lg-trk','lg-kb','trk-ev','trk-new','lg-rev','lg-revall','lv-set','lv-cancel','lv-other','rot-date-save','gift-buy-save','gift-out-save'].includes(a)){toast('預覽模式只供檢視，不會存檔');return}
+  if(S.preview&&['save-plan','del-plan','submit-month','review','create-task','approve-ext','save-progress','assign','unassign','save-team','add-member','del-member','add-video','del-video','add-ch','del-ch','save-act','toggle-act','submit-change','cancel-change','decide-change','duty-save','duty-add-sec','duty-del-sec','rot-add','rot-done','rot-cancel','rot-swap-save','rot-cfg-save','swap-submit','swap-cancel','swap-decide','rp-save','cp-add','cs-save','mt-save','mtime-save','mswap-submit','mswap-cancel','mswap-decide','lc-save','lgn-add','lge-save','lge-del','lg-submit','lg-trk','lg-kb','trk-ev','trk-new','lg-rev','lg-revall','lv-set','lv-cancel','lv-other','rot-date-save','gift-buy-save','gift-out-save','mb-save','mb-del','mb-note-add','mb-cfg-save','mb-exp-go'].includes(a)){toast('預覽模式只供檢視，不會存檔');return}
   if(a!=='del-plan'&&S.confirmDel){S.confirmDel=null}
   render.pending=false;
   if(a==='save-plan')savePlan();else if(a==='cancel-edit'){S.editPlan=null;clearDirty(/^p-/);render()}else if(a==='edit-plan'){S.editPlan=id;clearDirty(/^p-/);render();window.scrollTo({top:0,behavior:'smooth'})}
@@ -1355,6 +1357,9 @@ document.addEventListener('click',e=>{const tab=e.target.closest('.tab');if(tab)
   else if(a==='rot-date-open'){S.rotDateFor=b.dataset.id;render()}
   else if(a==='rot-date-close'){S.rotDateFor=null;render()}
   else if(a==='rot-date-save')rotDateSave(b.dataset.id);
+  else if(a==='mb-new')mbNew();else if(a==='mb-open')mbOpen(b.dataset.id);else if(a==='mb-close')mbClose();else if(a==='mb-save')mbSave();else if(a==='mb-del')mbDelete();
+  else if(a==='mb-add-h')mbEntry(false);else if(a==='mb-add-p')mbEntry(true);else if(a==='mb-del-entry')mbDelEntry(Number(b.dataset.i));else if(a==='mb-note-add')mbNoteAdd();
+  else if(a==='mb-cfg-save')mbCfgSave();else if(a==='mb-exp-open'){S.mbExp=true;render()}else if(a==='mb-exp-close'){S.mbExp=false;clearDirty(/^mbx-/);render()}else if(a==='mb-exp-go')mbExport();
   else if(a==='gift-buy-save')giftBuySave(b.dataset.cat);
   else if(a==='gift-out-save')giftOutSave(b.dataset.cat);
   else if(a==='rot-done')rotStatus(id,'已完成');
@@ -1379,14 +1384,123 @@ document.addEventListener('click',e=>{const tab=e.target.closest('.tab');if(tab)
   else if(a==='gen-copy'){const p=(S.plans[b.dataset.role]||[]).find(x=>x.id===id);if(p){const t='主題：'+p.title+'\n平台：'+p.channel+'｜形式：'+p.format+'｜預計發布：'+p.date+'\n目標受眾：'+(p.audience||'')+'\n企劃目的：'+(p.goal||'')+(p.idea?'\n核心構想：'+p.idea:'')+(p.reviewer?'\n審稿人：'+p.reviewer:'');try{navigator.clipboard.writeText(t).then(()=>toast('已複製企劃，請在產生器的「主題／素材」貼上'),()=>toast('無法自動複製，請手動複製企劃內容'))}catch(e){toast('無法自動複製，請手動複製企劃內容')}}}
   else if(a==='ppl-save'){const k=b.dataset.role;const em=(($('pp-e-'+k)||{}).value||'').trim();const nm=(($('pp-n-'+k)||{}).value||'').trim();const st=(($('pp-s-'+k)||{}).value)==='停用'?'停用':'啟用';guard(async()=>{await window.hchPeopleSave({key:k,email:em,name:nm,status:st});clearDirty(/^pp-/)},'已儲存')}
   else if(a==='import-seed'){const f=(pp-seedfile||{}).files&&pp-seedfile.files[0];if(!f){toast('請先選擇「全部資料_合併.json」');return}guard(async()=>{const raw=JSON.parse(await f.text());let items=[];if(Array.isArray(raw))items=raw;else Object.keys(raw).forEach(c=>Object.keys(raw[c]||{}).forEach(d=>{const p=c+'/'+d;if(p!=='config/roles')items.push({path:p,data:raw[c][d]})}));if(!items.length)throw new Error('檔案內沒有資料');const n=await window.hchImport(items);toast('已匯入 '+n+' 筆')})}});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='sel-month'||t.id==='sel-month2'){if(/^\d{4}-\d{2}$/.test(t.value)){S.month=t.value;render.pending=false;render()}}else if(t.id==='sel-preview'&&KEYS.includes(t.value)){S.preview=t.value;S.editPlan=null;render()}else if(t.id==='ro-type'){render()}else if(t.id==='sel-ryear'||t.id==='sel-ryear2'||t.id==='sel-ryear3'){S.rotYear=Number(t.value)||null;render()}else if(t.id==='sel-vmonth'){if(/^\d{4}-\d{2}$/.test(t.value)){S.vmonth=t.value;render()}}else if(t.id==='vm-made'&&S.myRole){saveVideo({made:t.checked})}else if(t.id==='sel-role'){S.viewRole=t.value;render()}else if(t.id==='sel-me'&&S.myRoles.includes(t.value)){S.myRole=t.value;S.editPlan=null;S.ai.turns=[];clearDirty(/^(p|pg|v)-/);try{localStorage.setItem('hch-me',t.value)}catch(e){}render.pending=false;render()}else if(t.id==='sel-tf'){S.taskFilter=t.value;render()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='mbf-q'||t.id==='mbf-m'||t.id==='mbf-s'){S.mbF={...S.mbF,[t.id.slice(4)]:t.value};render();return}if(t.id==='mbs-m'){S.mbSM=t.value;render();return}if(t.id==='mb-type'||t.id==='mb-closed'||t.id==='mb-date'){mbSync();clearDirty(/^mb-(?!cfg-|ntext|nst)/);render();return}
+  if(t.id==='sel-month'||t.id==='sel-month2'){if(/^\d{4}-\d{2}$/.test(t.value)){S.month=t.value;render.pending=false;render()}}else if(t.id==='sel-preview'&&KEYS.includes(t.value)){S.preview=t.value;S.editPlan=null;render()}else if(t.id==='ro-type'){render()}else if(t.id==='sel-ryear'||t.id==='sel-ryear2'||t.id==='sel-ryear3'){S.rotYear=Number(t.value)||null;render()}else if(t.id==='sel-vmonth'){if(/^\d{4}-\d{2}$/.test(t.value)){S.vmonth=t.value;render()}}else if(t.id==='vm-made'&&S.myRole){saveVideo({made:t.checked})}else if(t.id==='sel-role'){S.viewRole=t.value;render()}else if(t.id==='sel-me'&&S.myRoles.includes(t.value)){S.myRole=t.value;S.editPlan=null;S.ai.turns=[];clearDirty(/^(p|pg|v)-/);try{localStorage.setItem('hch-me',t.value)}catch(e){}render.pending=false;render()}else if(t.id==='sel-tf'){S.taskFilter=t.value;render()}});
 document.addEventListener('input',async e=>{const t=e.target;if(!t.classList.contains('role-search')||!S.user)return;const role=t.dataset.role;const box=$('pk-'+role);
   const hits=await S.user.search(t.value.trim());box.textContent='';
   hits.slice(0,6).forEach(p=>{const btn=document.createElement('button');btn.type='button';btn.dataset.act='assign';btn.dataset.role=role;btn.dataset.uid=p.id;const i=document.createElement('img');i.src=p.avatarUrl;i.alt='';const s=document.createElement('span');s.textContent=p.name+(p.guest?'（外部）':'');btn.append(i,s);box.appendChild(btn)})});
 document.addEventListener('focusin',async e=>{const t=e.target;if(t.classList&&t.classList.contains('role-search')&&S.user&&!t.value){const hits=await S.user.search('');const box=$('pk-'+t.dataset.role);box.textContent='';hits.slice(0,6).forEach(p=>{const btn=document.createElement('button');btn.type='button';btn.dataset.act='assign';btn.dataset.role=t.dataset.role;btn.dataset.uid=p.id;const i=document.createElement('img');i.src=p.avatarUrl;i.alt='';const s=document.createElement('span');s.textContent=p.name;btn.append(i,s);box.appendChild(btn)})}});
 
+/* ---------- 信箱收案（院長信箱、Google 評論、各平台私訊的案件） ---------- */
+const MB_DEF={sources:['聯絡我們','Google評論','Gmail','Threads私訊','FB私訊','IG私訊','電話'],
+  types:[{name:'抱怨案件',need_target:true,need_category:true},{name:'表揚/感謝'},{name:'建議',need_category:true},{name:'醫療諮詢'},{name:'其他'}],
+  units:['櫃檯組','婦產科門診','兒科門診','產房&開刀房','婦產科病房','新生兒病房','嬰兒室','生殖醫學中心','藥劑科','檢驗室','麻醉科','放射科','護理部','超音檢查室','海扶中心','婦產科','泌尿科','家庭醫學科','大腸直腸外科','兒科','總務室','院長室','志工組','申報組','資訊室','病歷組','秘書室','企劃組','人事室','其他'],
+  categories:['醫療處置','服務品質','制度流程','硬體設施','環境清潔','營養(膳食)','衛教說明']};
+const MB_ST=['處理中','已轉權責單位','已結案'];
+function mbOpts(){const c=S.mbCfg||{};const arr=(v,d)=>{const a=Array.isArray(v)?v.filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim()):[];return a.length?a:d};return{sources:arr(c.sources,MB_DEF.sources),types:MB_DEF.types,units:arr(c.units,MB_DEF.units),categories:arr(c.categories,MB_DEF.categories)}}
+const mbTypeOf=n=>MB_DEF.types.find(t=>t.name===n)||{};
+const mbSplit=v=>[...new Set(String(v||'').split(/[、,，;；\s]+/).map(x=>x.trim()).filter(Boolean))];
+const mbRoc=d=>d?(+d.slice(0,4)-1911)+'/'+d.slice(5,7)+'/'+d.slice(8,10):'';
+function mbCases(){const out=[];Object.keys(S.mbBy||{}).forEach(uid=>(S.mbBy[uid]||[]).forEach(c=>{if(!c.deleted)out.push({...c,_uid:uid,_key:uid+'__'+c.id})}));return out}
+function mbNotes(c){return Object.values(S.mbNotesBy||{}).flat().filter(n=>n.caseUid===c._uid&&n.caseId===c.id).sort((a,b)=>String(a.at).localeCompare(String(b.at)))}
+function mbClosed(c){if(c.closed_date)return c.closed_date;const n=mbNotes(c).filter(x=>x.status).at(-1);return n&&n.status==='已結案'?localDay(n.at):''}
+function mbHospReply(c){return (c.entries||[]).filter(x=>x.who!=='public'&&x.date).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).at(0)||null}
+function mbValidate(c){const e=[];if(!c.received_date)e.push('收件日期');if(!c.source)e.push('收件來源');if(!c.type)e.push('意見類型');if(!String(c.message||'').trim())e.push('留言內容');
+  const t=mbTypeOf(c.type);if(t.need_target&&!c.unit)e.push('客訴對象（'+c.type+'必填）');if(t.need_category&&!c.category)e.push('事件分類（'+c.type+'必填）');
+  (c.entries||[]).forEach((x,i)=>{if(!x.date)e.push('第 '+(i+1)+' 則往來的日期');if(!String(x.content||'').trim())e.push('第 '+(i+1)+' 則往來的內容');if(x.date&&c.received_date&&(x.date+'T'+(x.time||'00:00'))<(c.received_date+'T'+(c.received_time||'00:00')))e.push('第 '+(i+1)+' 則往來早於收件時間')});
+  if(c.closed_date&&c.need_reply!==false&&!mbHospReply(c))e.push('結案前要有本院回覆（或取消勾選「需要回覆」）');if(c.closed_date&&c.received_date&&c.closed_date<c.received_date)e.push('結案日早於收件日');
+  if(c.sender_email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.sender_email))e.push('Email 格式');return e}
+function mbStatus(c){if(mbValidate(c).length)return['未完成','p-crit'];if(mbClosed(c))return['已結案','p-ok'];const n=mbNotes(c).filter(x=>x.status).at(-1);return[n?n.status:'處理中','p-warn']}
+const mbLast=c=>[c.updated_at||'',...mbNotes(c).map(n=>n.at||'')].sort().at(-1);
+const mbNeedExport=c=>!c.exported_at||mbLast(c)>c.exported_at;
+const mbCanEdit=c=>S.isOwner||(S.myRole&&c._uid===S.myId);
+const mbSeatName=uid=>{const k=KEYS.find(x=>S.roles[x]===uid);return k?nameOf(k):''};
+function mbBlank(){return{id:'mb_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),received_date:today(),received_time:nowHM(),source:'',type:'',sender_name:'',sender_email:'',sender_phone:'',message:'',assignee:S.myRole?nameOf(S.myRole):'',unit:'',category:'',praise_persons:[],complaint_persons:[],need_reply:true,entries:[],closed_date:'',note:'',exported_at:'',deleted:false}}
+function mbSync(){const d=S.mbDraft;if(!d)return;const g=id=>{const e=$(id);return e?e.value:undefined};
+  const set=(k,id,f)=>{const v=g(id);if(v!==undefined)d[k]=f?f(v):v};
+  set('received_date','mb-date');set('received_time','mb-time');set('source','mb-source');set('type','mb-type');set('sender_name','mb-name',s=>s.trim());set('sender_email','mb-email',s=>s.trim());set('sender_phone','mb-phone',s=>s.trim());
+  set('message','mb-msg');set('assignee','mb-assignee',s=>s.trim());set('unit','mb-unit');set('category','mb-cat');set('praise_persons','mb-praise',mbSplit);set('complaint_persons','mb-compl',mbSplit);set('closed_date','mb-closed');set('note','mb-note');
+  const nr=$('mb-need');if(nr)d.need_reply=nr.checked;
+  (d.entries||[]).forEach((x,i)=>{['date','time','content','channel'].forEach(k=>{const v=g('mb-e-'+i+'-'+k);if(v!==undefined)x[k]=v})})}
+const mbSel=(id,list,val,empty)=>{const names=[...list];if(val&&!names.includes(val))names.push(val);return `<select id="${id}"><option value="">${empty||'請選擇'}</option>${names.map(n=>`<option${n===val?' selected':''}>${esc(n)}</option>`).join('')}</select>`};
+function mbEntriesEdit(d,o){const list=d.entries||[];const ord=list.map((x,i)=>i).sort((a,b)=>((list[a].date||'')+'T'+(list[a].time||'')).localeCompare((list[b].date||'')+'T'+(list[b].time||'')));let nH=0,nP=0;const first=ord.find(i=>list[i].who!=='public'&&list[i].date);
+  return ord.map(i=>{const x=list[i],pub=x.who==='public';return `<div class="entry" style="${pub?'margin-left:24px;background:var(--warn-soft,#fff8eb)':''}"><div class="etop"><strong>${pub?'民眾來信 '+(++nP):'本院回覆 '+(++nH)}</strong>${i===first?'<span class="pill p-ok">首次回覆（計算時效）</span>':''}<button class="btn sm ghost" data-act="mb-del-entry" data-i="${i}">刪除</button></div>
+    <div class="grid"><label class="f">日期<input type="date" id="mb-e-${i}-date" value="${esc(x.date||'')}"></label><label class="f">時間<input type="time" id="mb-e-${i}-time" value="${esc(x.time||'')}"></label>${pub?`<label class="f">管道${mbSel('mb-e-'+i+'-channel',o.sources,x.channel,'（未填）')}</label>`:''}<label class="f full">${pub?'民眾來信內容':'本院回覆內容'}<textarea id="mb-e-${i}-content" maxlength="3000">${esc(x.content||'')}</textarea></label></div></div>`}).join('')||'<p class="note">尚無往來紀錄</p>'}
+function mbDetail(){const d=S.mbDraft;if(!d)return '';const cur=S.mbCur?mbCases().find(c=>c._key===S.mbCur):null;const isNew=!cur;const editable=isNew?true:mbCanEdit(cur);const o=mbOpts();const t=mbTypeOf(d.type);const base=cur||d;
+  const errs=mbValidate(d);let h=`<div class="card"><div class="etop" style="margin-bottom:8px"><h2 style="margin:0">${isNew?'新增案件':'案件內容'}</h2><button class="btn sm ghost" data-act="mb-close">關閉</button></div>`;
+  if(cur)h+=`<p class="note">${esc(mbSeatName(cur._uid)||'')} 建立於 ${esc(fmtTime(cur.created_at))}${cur.updated_by?'；最後由 '+esc(cur.updated_by)+' 於 '+esc(fmtTime(cur.updated_at))+' 修改':''}${S.isOwner&&cur.exported_at?'；已於 '+esc(fmtTime(cur.exported_at))+' 匯出':''}</p>`;
+  if(editable&&errs.length)h+=`<div class="banner warn"><span>尚未完成：${errs.map(esc).join('、')}</span></div>`;
+  if(editable){
+    h+=`<h3>來信資料</h3><div class="grid"><label class="f">收件日期 *<input type="date" id="mb-date" value="${esc(d.received_date)}"></label><label class="f">收件時間<input type="time" id="mb-time" value="${esc(d.received_time)}"></label>
+    <label class="f">收件來源 *${mbSel('mb-source',o.sources,d.source)}</label><label class="f">意見類型 *${mbSel('mb-type',o.types.map(x=>x.name),d.type)}</label>
+    <label class="f">信件者<input id="mb-name" maxlength="100" value="${esc(d.sender_name)}"></label><label class="f">案件承辦人<input id="mb-assignee" maxlength="50" value="${esc(d.assignee)}"></label>
+    <label class="f">Email<input id="mb-email" maxlength="120" value="${esc(d.sender_email)}"></label><label class="f">電話<input id="mb-phone" maxlength="60" value="${esc(d.sender_phone)}"></label>
+    <label class="f full">留言內容（民眾第一封來信）*<textarea id="mb-msg" maxlength="5000">${esc(d.message)}</textarea></label></div>
+    <h3 style="margin-top:14px">分類</h3><div class="grid"><label class="f">客訴對象${t.need_target?' *':''}${mbSel('mb-unit',o.units,d.unit,'（不需填）')}</label><label class="f">事件分類${t.need_category?' *':''}${mbSel('mb-cat',o.categories,d.category,'（不需填）')}</label>
+    <label class="f">讚許人員<input id="mb-praise" value="${esc((d.praise_persons||[]).join('、'))}" placeholder="多人用「、」分隔"></label><label class="f">抱怨人員<input id="mb-compl" value="${esc((d.complaint_persons||[]).join('、'))}" placeholder="多人用「、」分隔"></label></div>
+    <h3 style="margin-top:14px">往來紀錄（本院回覆與民眾後續來信）</h3><label class="bar" style="font-size:13px"><input type="checkbox" id="mb-need" style="width:auto;min-height:0"${d.need_reply!==false?' checked':''}> 需要回覆</label><div class="entries" style="margin-top:6px">${mbEntriesEdit(d,o)}</div>
+    <div class="actions"><button class="btn sm ghost" data-act="mb-add-h">＋ 本院回覆</button><button class="btn sm ghost" data-act="mb-add-p">＋ 民眾來信</button></div>
+    <h3 style="margin-top:14px">結案</h3><div class="grid"><label class="f">結案日<input type="date" id="mb-closed" value="${esc(d.closed_date||'')}"></label><label class="f full">備註<input id="mb-note" maxlength="2000" value="${esc(d.note||'')}"></label></div>
+    <div class="actions" style="margin-top:12px">${cur?`<button class="btn sm ${S.mbDelConfirm?'crit':'ghost'}" data-act="mb-del">${S.mbDelConfirm?'確定刪除？（試算表會保留紀錄）':'刪除此案件'}</button>`:''}<button class="btn" data-act="mb-save">儲存案件</button></div>`;
+  }else{
+    h+=`<dl class="kv"><dt>收件</dt><dd>${esc(d.received_date)} ${esc(d.received_time||'')}｜${esc(d.source||'')}｜${esc(d.type||'')}</dd><dt>信件者</dt><dd>${esc(d.sender_name||'—')}${d.sender_phone?'｜'+esc(d.sender_phone):''}${d.sender_email?'｜'+esc(d.sender_email):''}</dd><dt>承辦人</dt><dd>${esc(d.assignee||'—')}</dd><dt>留言內容</dt><dd style="white-space:pre-wrap">${esc(d.message)}</dd>${d.unit?'<dt>客訴對象</dt><dd>'+esc(d.unit)+'</dd>':''}${d.category?'<dt>事件分類</dt><dd>'+esc(d.category)+'</dd>':''}${d.note?'<dt>備註</dt><dd>'+esc(d.note)+'</dd>':''}</dl>
+    <h3 style="margin-top:10px">往來紀錄</h3><div class="entries">${(d.entries||[]).map(x=>`<div class="entry"><div class="meta">${x.who==='public'?'民眾來信':'本院回覆'}｜${esc(x.date||'')} ${esc(x.time||'')}</div><div style="white-space:pre-wrap">${esc(x.content||'')}</div></div>`).join('')||'<p class="note">尚無往來紀錄</p>'}</div><p class="note">這件是 ${esc(mbSeatName(cur._uid))} 登錄的，只有登錄的人和主管可以修改；你可以在下方寫處理進度。</p>`}
+  if(cur){const ns=mbNotes(cur);h+=`<h3 style="margin-top:14px">處理進度（所有小編都可以寫）</h3><div class="entries">${ns.map(n=>`<div class="entry"><div class="etop"><span class="meta">${esc(fmtTime(n.at))}｜${esc(n.by||'')}</span>${n.status?`<span class="pill p-info">${esc(n.status)}</span>`:''}</div><div style="white-space:pre-wrap">${esc(n.text||'')}</div></div>`).join('')||'<p class="note">還沒有處理進度</p>'}</div>`;
+    if(S.myRole&&!S.isOwner)h+=`<div class="sub" style="margin-top:8px"><div class="grid"><label class="f">狀態<select id="mb-nst"><option value="">（只留言）</option>${opts(MB_ST,'')}</select></label><label class="f full">處理說明<textarea id="mb-ntext" maxlength="1500" placeholder="例：已轉給護理部，預計 3 天內回覆"></textarea></label></div><div class="actions"><button class="btn sm" data-act="mb-note-add">新增處理進度</button></div></div>`}
+  return h+'</div>'}
+function mbList(){const o=mbOpts();const F=S.mbF||{};const all=mbCases();const months=[...new Set(all.map(c=>(c.received_date||'').slice(0,7)).filter(Boolean))].sort().reverse();const q=(F.q||'').toLowerCase();
+  const list=all.filter(c=>{if(F.m&&!(c.received_date||'').startsWith(F.m))return false;const st=mbStatus(c)[0];if(F.s==='exp'?!mbNeedExport(c):F.s&&st!==F.s)return false;if(q){const hay=[c.sender_name,c.message,c.note,c.assignee,...(c.entries||[]).map(x=>x.content),...mbNotes(c).map(n=>n.text)].join(' ').toLowerCase();if(!hay.includes(q))return false}return true}).sort((a,b)=>((b.received_date||'')+(b.received_time||'')).localeCompare((a.received_date||'')+(a.received_time||'')));
+  const openN=all.filter(c=>mbStatus(c)[0]!=='已結案').length;
+  let h=`<div class="card"><div class="etop" style="margin-bottom:8px"><div><h2 style="margin:0">信箱收案</h2><p class="note">院長信箱、Google 評論與各平台私訊收到的案件，在這裡登錄、補往來、寫處理進度。同一位民眾後續來信或本院多次回覆，都記在同一件案件裡，不要另開新案件。<b>請勿在其他地方轉貼民眾個資。</b></p></div>${S.myRole&&!S.isOwner?'<button class="btn" data-act="mb-new">＋ 新增案件</button>':''}</div>
+  <div class="grid"><label class="f full">搜尋<input id="mbf-q" value="${esc(F.q||'')}" placeholder="信件者、留言、回覆、處理進度…（按 Enter）"></label><label class="f">月份<select id="mbf-m"><option value="">全部月份</option>${months.map(m=>`<option value="${m}"${F.m===m?' selected':''}>${esc(m)}</option>`).join('')}</select></label><label class="f">狀態<select id="mbf-s"><option value="">全部狀態</option>${['處理中','已轉權責單位','已結案','未完成'].map(s=>`<option${F.s===s?' selected':''}>${s}</option>`).join('')}${S.isOwner?`<option value="exp"${F.s==='exp'?' selected':''}>尚未匯出</option>`:''}</select></label></div>
+  <p class="note" style="margin-top:8px">共 ${all.length} 件，顯示 ${list.length} 件；尚未結案 ${openN} 件。</p><div class="entries">${list.map(c=>{const [st,cls]=mbStatus(c);const n=(c.entries||[]).length;const ns=mbNotes(c).length;
+    return `<article class="entry" style="${S.mbCur===c._key?'border:2px solid var(--accent)':''}"><div class="etop"><div><strong>${esc(mbRoc(c.received_date)||'（未填日期）')} ${esc(c.received_time||'')}　${esc(c.type||'')}</strong><div class="meta">${esc(c.sender_name||'（未填信件者）')}｜${esc(c.source||'')}｜登錄：${esc(mbSeatName(c._uid))}${n?'｜往來 '+n+' 則':''}${ns?'｜處理進度 '+ns+' 則':''}</div></div><span class="pill ${cls}">${esc(st)}</span></div><div class="note" style="white-space:normal">${esc((c.message||'').slice(0,80))}</div><div class="actions"><button class="btn sm ghost" data-act="mb-open" data-id="${esc(c._key)}">開啟</button></div></article>`}).join('')||'<div class="empty">沒有案件</div>'}</div></div>`;return h}
+function mbStatsCard(){const all=mbCases();const months=[...new Set([ymNow(),...all.map(c=>(c.received_date||'').slice(0,7)).filter(Boolean)])].sort().reverse();const m=S.mbSM&&months.includes(S.mbSM)?S.mbSM:months[0];const cs=all.filter(c=>(c.received_date||'').startsWith(m));
+  const closed=cs.filter(c=>mbClosed(c)).length;const replied=cs.filter(c=>mbHospReply(c)).length;
+  const tbl=(title,key,filter)=>{const cnt={};cs.filter(filter||(()=>true)).forEach(c=>{const v=c[key];if(v)cnt[v]=(cnt[v]||0)+1});const rows=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);return `<div><h3>${title}</h3>${rows.length?`<table><tbody>${rows.map(([k,n])=>`<tr><td>${esc(k)}</td><td><b>${n}</b></td></tr>`).join('')}</tbody></table>`:'<p class="note">本月沒有資料</p>'}</div>`};
+  return `<div class="card"><div class="etop"><h2>月統計</h2><label class="bar" style="font-size:13px;font-weight:700">月份 <select id="mbs-m" style="width:auto">${months.map(x=>`<option${x===m?' selected':''}>${x}</option>`).join('')}</select></label></div>
+  <div class="stats"><div class="stat"><span>本月收件</span><b>${cs.length}</b></div><div class="stat"><span>已結案</span><b>${closed}</b></div><div class="stat"><span>尚未結案</span><b>${cs.length-closed}</b></div><div class="stat"><span>已有本院回覆</span><b>${replied}</b></div></div>
+  <div class="grid" style="margin-top:10px">${tbl('意見類型','type')}${tbl('收件來源','source')}${tbl('客訴對象（抱怨案件）','unit',c=>c.type==='抱怨案件')}${tbl('事件分類','category')}</div></div>`}
+function mbOwnerCard(){if(!S.isOwner)return '';const o=mbOpts();const cands=mbCases().filter(c=>mbNeedExport(c)).sort((a,b)=>(a.received_date||'').localeCompare(b.received_date||''));
+  let h=`<div class="card"><h2>轉出到院內平台</h2><p class="note">列出新增的、以及上次轉出後有修改或有新處理進度的案件。轉出會產生加密檔（.hchmail，格式和離線版相同），到院內平台「匯入案件」，輸入同一組密碼即可，用完請刪除檔案，不要另外轉寄。未完成的案件不能轉出。</p>`;
+  if(!S.mbExp)h+=`<div class="actions"><button class="btn" data-act="mb-exp-open">開始轉出（${cands.length} 件待轉出）</button></div></div>`;
+  else h+=`<div class="entries">${cands.map(c=>{const bad=mbValidate(c).length;return `<label class="bar" style="font-weight:400;font-size:14px"><input type="checkbox" id="mbx-c-${esc(c._key)}" style="width:auto;min-height:0"${bad?' disabled':' checked'}> ${esc(mbRoc(c.received_date))}　${esc(c.sender_name||'（未填信件者）')}　${esc((c.message||'').slice(0,24))} ${bad?'<span class="pill p-crit">未完成</span>':c.exported_at?'<span class="pill p-info">更新</span>':'<span class="pill">新案件</span>'}</label>`}).join('')||'<div class="empty">沒有需要轉出的案件</div>'}</div>
+  <div class="grid" style="margin-top:8px"><label class="f">轉出密碼（至少 8 碼，院內平台匯入時輸入同一組）<input type="password" id="mbx-p1" autocomplete="off"></label><label class="f">再輸入一次<input type="password" id="mbx-p2" autocomplete="off"></label></div><div class="actions"><button class="btn sm ghost" data-act="mb-exp-close">取消</button><button class="btn" data-act="mb-exp-go">產生加密檔並下載</button></div></div>`;
+  h+=`<div class="card"><h2>下拉選項設定</h2><p class="note">一行一個選項。改完按儲存，小編重新整理後就會更新。</p><div class="grid3"><label class="f">收件來源<textarea id="mb-cfg-src" rows="8">${esc(o.sources.join('\n'))}</textarea></label><label class="f">客訴對象<textarea id="mb-cfg-unit" rows="8">${esc(o.units.join('\n'))}</textarea></label><label class="f">事件分類<textarea id="mb-cfg-cat" rows="8">${esc(o.categories.join('\n'))}</textarea></label></div><div class="actions"><button class="btn sm" data-act="mb-cfg-save">儲存選項</button></div></div>`;return h}
+function renderMailbox(){const el=$('pane-mailbox');if(!el)return;let h='';
+  if(!S.mbSeen){S.mbSeen=true}
+  h+=mbList();if(S.mbDraft)h+=mbDetail();h+=mbStatsCard();h+=mbOwnerCard();
+  el.innerHTML=h}
+function mbOpen(key){const c=mbCases().find(x=>x._key===key);if(!c)return;S.mbCur=key;S.mbDraft=JSON.parse(JSON.stringify(c));delete S.mbDraft._uid;delete S.mbDraft._key;S.mbDelConfirm=false;clearDirty(/^mb-/);render();setTimeout(()=>{const e=$('pane-mailbox');const cards=e&&e.querySelectorAll('.card');if(cards&&cards[1])cards[1].scrollIntoView({behavior:'smooth',block:'start'})},50)}
+function mbNew(){if(!S.myRole||S.isOwner)return;S.mbCur=null;S.mbDraft=mbBlank();S.mbDelConfirm=false;clearDirty(/^mb-/);render();setTimeout(()=>{const e=$('pane-mailbox');const cards=e&&e.querySelectorAll('.card');if(cards&&cards[1])cards[1].scrollIntoView({behavior:'smooth',block:'start'})},50)}
+function mbClose(){S.mbCur=null;S.mbDraft=null;S.mbDelConfirm=false;clearDirty(/^mb-/);render()}
+function mbEntry(pub){mbSync();const d=S.mbDraft;if(!d)return;d.entries=d.entries||[];d.entries.push(pub?{who:'public',channel:'',date:today(),time:nowHM(),content:''}:{who:'hospital',date:today(),time:nowHM(),content:''});clearDirty(/^mb-/);render()}
+function mbDelEntry(i){mbSync();const d=S.mbDraft;if(!d||!d.entries[i])return;d.entries.splice(i,1);clearDirty(/^mb-/);render()}
+async function mbSave(){mbSync();const d=S.mbDraft;if(!d)return;const cur=S.mbCur?mbCases().find(c=>c._key===S.mbCur):null;if(!cur&&(!S.myRole||S.isOwner)){toast('請以小編身分新增案件');return}if(cur&&!mbCanEdit(cur)){toast('只有登錄的人和主管可以修改');return}
+  const uid=cur?cur._uid:S.myId;const now=new Date().toISOString();const who=S.isOwner?((S.me&&S.me.name)||'主管'):nameOf(S.myRole);
+  const doc={...d,role:cur?cur.role:S.myRole,created_at:d.created_at||now,created_by:d.created_by||who,updated_at:now,updated_by:who,deleted:false};
+  await guard(async()=>{await S.db.doc('staff/'+uid+'/mbCases/'+d.id).set(doc);S.mbCur=uid+'__'+d.id;S.mbDraft=JSON.parse(JSON.stringify(doc));clearDirty(/^mb-/)},mbValidate(d).length?'已儲存（還有欄位未完成）':'已儲存案件')}
+async function mbDelete(){const cur=S.mbCur?mbCases().find(c=>c._key===S.mbCur):null;if(!cur||!mbCanEdit(cur))return;if(!S.mbDelConfirm){S.mbDelConfirm=true;render();return}
+  await guard(async()=>{await S.db.doc('staff/'+cur._uid+'/mbCases/'+cur.id).update({deleted:true,updated_at:new Date().toISOString()});S.mbCur=null;S.mbDraft=null;S.mbDelConfirm=false;clearDirty(/^mb-/)},'已刪除（試算表保留紀錄）')}
+async function mbNoteAdd(){const cur=S.mbCur?mbCases().find(c=>c._key===S.mbCur):null;if(!cur||!S.myRole||S.isOwner)return;const text=clip(($('mb-ntext')||{}).value,1500);const status=($('mb-nst')||{}).value||'';if(!text&&!status){toast('請寫處理說明或選擇狀態');return}
+  await guard(async()=>{await S.db.collection('staff/'+S.myId+'/mbNotes').add({caseUid:cur._uid,caseId:cur.id,text,status:MB_ST.includes(status)?status:'',by:nameOf(S.myRole),role:S.myRole,at:new Date().toISOString()});clearDirty(/^mb-(ntext|nst)$/)},'已新增處理進度')}
+async function mbCfgSave(){if(!S.isOwner)return;const lines=id=>[...new Set((($(id)||{}).value||'').split('\n').map(x=>x.trim()).filter(Boolean))];const src=lines('mb-cfg-src'),unit=lines('mb-cfg-unit'),cat=lines('mb-cfg-cat');if(!src.length||!unit.length||!cat.length){toast('三個清單都至少要有一個選項');return}
+  await guard(async()=>{await S.db.doc('config/mailbox').set({sources:src,units:unit,categories:cat,updatedAt:new Date().toISOString()});clearDirty(/^mb-cfg-/)},'選項已儲存')}
+const mbB64=bytes=>{let s='';const a=new Uint8Array(bytes);for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)};
+async function mbSeal(password,obj){const salt=crypto.getRandomValues(new Uint8Array(16));const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:310000},base,{name:'AES-GCM',length:256},false,['encrypt']);const iv=crypto.getRandomValues(new Uint8Array(12));
+  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj)));return JSON.stringify({format:'HCH-MAILBOX-EXPORT',v:1,kdf:'PBKDF2-SHA256',iter:310000,salt:mbB64(salt),iv:mbB64(iv),data:mbB64(data)})}
+function mbPayload(c){const ns=mbNotes(c);const prog=ns.length?'【處理進度】'+ns.map(n=>fmtTime(n.at)+' '+(n.by||'')+(n.status?'（'+n.status+'）':'')+'：'+(n.text||'')).join('；'):'';
+  return{uid:c.id,received_date:c.received_date,received_time:c.received_time,source:c.source,type:c.type,sender_name:c.sender_name,sender_email:c.sender_email,sender_phone:c.sender_phone,message:c.message,assignee:c.assignee,unit:c.unit,category:c.category,praise_persons:c.praise_persons||[],complaint_persons:c.complaint_persons||[],need_reply:c.need_reply!==false,closed_date:mbClosed(c),note:[c.note,prog].filter(Boolean).join('\n'),
+    entries:(c.entries||[]).map(x=>({who:x.who==='public'?'public':'hospital',channel:x.who==='public'?x.channel||'':'',date:x.date,time:x.time,content:x.content}))}}
+async function mbExport(){if(!S.isOwner){toast('只有主管可以轉出');return}const p1=($('mbx-p1')||{}).value||'',p2=($('mbx-p2')||{}).value||'';const keys=[...document.querySelectorAll('input[id^="mbx-c-"]:checked')].map(e=>e.id.slice(6));
+  if(!keys.length){toast('沒有勾選要轉出的案件');return}if(p1.length<8){toast('轉出密碼至少 8 碼');return}if(p1!==p2){toast('兩次輸入的密碼不同');return}
+  const pick=mbCases().filter(c=>keys.includes(c._key)&&!mbValidate(c).length);if(!pick.length){toast('勾選的案件都還沒完成');return}
+  await guard(async()=>{const stamp=new Date().toISOString();const data={format:'HCH-MAILBOX-DATA',v:1,tool_version:'workbench-mailbox-1',exported_at:stamp.slice(0,19).replace('T',' '),staff:(S.me&&S.me.name)||'主管',cases:pick.map(mbPayload)};
+    const text=await mbSeal(p1,data);const d=new Date();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/octet-stream'}));a.download='醫院信箱案件_'+(d.getFullYear()-1911)+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pick.length+'件.hchmail';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+    for(const c of pick)await S.db.doc('staff/'+c._uid+'/mbCases/'+c.id).update({exported_at:stamp});S.mbExp=false;clearDirty(/^mbx-/)},'已轉出 '+pick.length+' 件，請到院內平台匯入')}
 /* ---------- 訂閱 ---------- */
-function subStaff(){staffUnsubs.forEach(u=>u());staffUnsubs=[];S.plans=mapOf(1);S.progress=mapOf(0);S.months=mapOf(0);S.videos=mapOf(0);S.changes=mapOf(1);S.swaps=mapOf(1);S.complaints=mapOf(1);S.cstatus={};S.meetSwaps=mapOf(1);S.dswBy={};S.meetTimesBy={};S.logsBy={};S.tracksBy={};S.tevBy={};S.leavesBy={};S.giftsBy={};
+function subStaff(){staffUnsubs.forEach(u=>u());staffUnsubs=[];S.plans=mapOf(1);S.progress=mapOf(0);S.months=mapOf(0);S.videos=mapOf(0);S.changes=mapOf(1);S.swaps=mapOf(1);S.complaints=mapOf(1);S.cstatus={};S.meetSwaps=mapOf(1);S.dswBy={};S.meetTimesBy={};S.logsBy={};S.tracksBy={};S.tevBy={};S.leavesBy={};S.giftsBy={};S.mbBy={};S.mbNotesBy={};
   const uids=[...new Set(KEYS.map(k=>S.roles[k]).filter(Boolean))];
   uids.forEach(uid=>{const ks=KEYS.filter(k=>S.roles[k]===uid);const base='staff/'+uid;const pick=r=>ks.includes(r)?r:(ks.length===1?ks[0]:null);
     staffUnsubs.push(S.db.collection(base+'/plans').onSnapshot(q=>{ks.forEach(k=>S.plans[k]=[]);q.docs.forEach(d=>{const v=d.data();const k=pick(v.role);if(k)S.plans[k].push({id:d.id,...v})});render()},()=>{}));
@@ -1396,6 +1510,8 @@ function subStaff(){staffUnsubs.forEach(u=>u());staffUnsubs=[];S.plans=mapOf(1);
     staffUnsubs.push(S.db.collection(base+'/trackEvents').onSnapshot(q=>{S.tevBy[uid]=q.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{}));
     staffUnsubs.push(S.db.collection(base+'/leaves').onSnapshot(q=>{S.leavesBy[uid]=q.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{}));
     staffUnsubs.push(S.db.collection(base+'/giftOut').onSnapshot(q=>{S.giftsBy[uid]=q.docs.map(d=>({...d.data(),id:d.id,uid}));render()},()=>{}));
+    staffUnsubs.push(S.db.collection(base+'/mbCases').onSnapshot(q=>{S.mbBy[uid]=q.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{}));
+    staffUnsubs.push(S.db.collection(base+'/mbNotes').onSnapshot(q=>{S.mbNotesBy[uid]=q.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{}));
     staffUnsubs.push(S.db.collection(base+'/dutySwaps').onSnapshot(q=>{S.dswBy[uid]=q.docs.map(d=>({...d.data(),id:d.id,uid}));render()},()=>{}));
     staffUnsubs.push(S.db.collection(base+'/meetTimes').onSnapshot(q=>{S.meetTimesBy[uid]=q.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{}));
     staffUnsubs.push(S.db.collection(base+'/meetSwaps').onSnapshot(q=>{ks.forEach(k=>S.meetSwaps[k]=[]);q.docs.forEach(d=>{const v=d.data();const k=pick(v.role);if(k)S.meetSwaps[k].push({id:d.id,...v})});render()},()=>{}));
@@ -1425,6 +1541,7 @@ async function start(){
   db.doc('config/meetings').onSnapshot(snap=>{S.meetCfg=snap.exists?snap.data():null;render()},()=>{});
   db.collection('meetDecisions').onSnapshot(q=>{const o={};q.docs.forEach(d=>o[d.id]=d.data());S.mdec=o;render()},()=>{});
   db.doc('config/replyDuty').onSnapshot(snap=>{S.replyCfg=snap.exists?snap.data():null;render()},()=>{});
+  db.doc('config/mailbox').onSnapshot(snap=>{S.mbCfg=snap.exists?snap.data():null;render()},()=>{});
   db.doc('config/rotation').onSnapshot(snap=>{S.rotCfg=snap.exists?snap.data():null;render()},()=>{});
   db.collection('rotations').onSnapshot(q=>{S.rotations=q.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
   db.collection('swapDecisions').onSnapshot(q=>{const o={};q.docs.forEach(d=>o[d.id]=d.data());S.sdec=o;render()},()=>{});
