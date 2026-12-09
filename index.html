@@ -1,4 +1,5 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cal-h{text-align:center;font-size:12px;font-weight:700;color:var(--muted,#667)}.cal-c{min-height:92px;border:1px solid var(--line,#dde);border-radius:8px;padding:3px;display:flex;flex-direction:column;gap:2px;overflow:hidden}.cal-c.off{border:0}.cal-c.today{outline:2px solid var(--accent,#0f6f7a)}.cal-d{font-size:11px;font-weight:700;color:var(--muted,#667)}.cal-chip{display:block;width:100%;text-align:left;border:0;border-radius:4px;padding:2px 4px;font:inherit;font-size:11px;line-height:1.3;cursor:pointer;color:inherit;margin-top:2px;overflow:hidden;text-overflow:ellipsis}@media(max-width:719px){.cal-grid{display:none}}
+</style></head><body>
 <title>宏其行銷工作台</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -118,6 +119,7 @@ th{font-size:12px;color:var(--muted);font-weight:700}
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" id="tab-home" data-tab="home" aria-selected="true">首頁</button>
     <button class="tab" role="tab" id="tab-plan" data-tab="plan" aria-selected="false">月度企劃</button>
+    <button class="tab" role="tab" id="tab-cal" data-tab="cal" aria-selected="false">發文月曆</button>
     <button class="tab" role="tab" id="tab-task" data-tab="task" aria-selected="false">工作追蹤</button>
     <button class="tab" role="tab" id="tab-log" data-tab="log" aria-selected="false">工作日誌</button>
     <button class="tab" role="tab" id="tab-activity" data-tab="activity" aria-selected="false">輪值與活動</button>
@@ -133,6 +135,7 @@ th{font-size:12px;color:var(--muted);font-weight:700}
   <div id="dutybar"></div>
   <section id="pane-home" class="stack"></section>
   <section id="pane-plan" class="stack" hidden></section>
+  <section id="pane-cal" class="stack" hidden></section>
   <section id="pane-task" class="stack" hidden></section>
   <section id="pane-log" class="stack" hidden></section>
   <section id="pane-activity" class="stack" hidden></section>
@@ -526,13 +529,15 @@ function planCard(role,p,mine,showRole){const st=planStatus(role,p);const r=st.r
 const strs=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.trim()):[];
 const ul=a=>a.length?'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
 function directionCard(m){const d=S.directions[m];const myR=S.myRole&&!S.isOwner?S.myRole:null;
-  if(!d)return `<div class="dir"><div class="dir-head"><div><div class="eyebrow">宏編｜${esc(m)} 行銷方向</div></div></div><div class="dir-body"><p class="note">${S.isOwner?'這個月還沒有行銷方向。跟宏編討論定案後會發布在這裡，小編排企劃時就能看到。':'主管還沒發布這個月的行銷方向，先依各帳號的經營重點排企劃。'}</p></div></div>`;
-  const st=d.status==='定案'?'<span class="pill p-ok">定案</span>':'<span class="pill p-warn">草案</span>';
+  const mLabel=m.slice(0,4)+' 年 '+Number(m.slice(5))+' 月行銷方向';
+  if(!d)return `<div class="dir"><div class="dir-head"><div><div class="eyebrow">${esc(mLabel)}</div></div></div><div class="dir-body"><p class="note">${S.isOwner?'這個月還沒有行銷方向，發布後小編排企劃時就能看到。':'主管還沒發布這個月的行銷方向，先依各帳號的經營重點排企劃。'}</p></div></div>`;
+  const st='';
+  const dTitle=String(d.title||'').replace(/[（(]\s*(討論中|討論稿|草案|定案|草稿)\s*[)）]/g,'').trim();
   const dates=Array.isArray(d.dates)?d.dates.filter(x=>x&&typeof x==='object'):[];
   const sections=Array.isArray(d.sections)?d.sections.filter(x=>x&&typeof x==='object'):[];
   const by=d.byRole&&typeof d.byRole==='object'?d.byRole:{};
   const order=myR?[myR,...KEYS.filter(k=>k!==myR)]:KEYS;
-  let h=`<div class="dir"><div class="dir-head"><div><div class="eyebrow">宏編｜${esc(m)} 行銷方向</div><h2>${esc(d.title||m+' 行銷方向')}</h2></div>${st}</div><div class="dir-body">`;
+  let h=`<div class="dir"><div class="dir-head"><div><div class="eyebrow">${esc(mLabel)}</div>${dTitle&&dTitle!==mLabel&&dTitle!==m+' 行銷方向'?`<h2>${esc(dTitle)}</h2>`:''}</div>${st}</div><div class="dir-body">`;
   if(d.summary)h+=`<p>${esc(d.summary)}</p>`;
   if(strs(d.goals).length)h+=`<div><h3>本月重點</h3>${ul(strs(d.goals))}</div>`;
   if(dates.length)h+=`<div><h3>重要日期</h3><div class="scroll"><table><tbody>${dates.map(x=>`<tr><td>${esc(x.date)}</td><td style="white-space:normal">${esc(x.event)}</td></tr>`).join('')}</tbody></table></div></div>`;
@@ -541,6 +546,30 @@ function directionCard(m){const d=S.directions[m];const myR=S.myRole&&!S.isOwner
   if(strs(d.notes).length)h+=`<div><h3>注意事項</h3>${ul(strs(d.notes))}</div>`;
   if(d.updatedAt)h+=`<p class="note">最後更新：${esc(fmtTime(d.updatedAt))}</p>`;
   return h+'</div></div>'}
+/* ---------- 發文月曆（由各小編的企劃自動排入，大家都看得到，避免撞期） ---------- */
+const CAL_COLORS=['#2f6f8f','#b0641f','#5a7f3a','#8b4a8f','#a03a4a','#3a7f7a'];
+const calColor=k=>CAL_COLORS[Math.max(0,KEYS.indexOf(k))%CAL_COLORS.length];
+const calShortCh=c=>String(c||'').replace(/^宏其(婦幼醫院)?\s*/,'').trim()||String(c||'');
+function calMonth(){return S.calMonth&&/^\d{4}-\d{2}$/.test(S.calMonth)?S.calMonth:ymNow()}
+function calItems(m){const out=[];KEYS.forEach(k=>(S.plans[k]||[]).forEach(p=>{if(p.date&&p.date.slice(0,7)===m&&(!S.calWho||S.calWho===k)){const st=planStatus(k,p);out.push({...p,k,st,key:k+'__'+p.id})}}));return out.sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.channel).localeCompare(String(b.channel)))}
+function calClashes(items){const g={};items.forEach(i=>{if(i.st.t==='退修')return;const key=i.date+'|'+i.channel;(g[key]=g[key]||[]).push(i)});return Object.values(g).filter(a=>a.length>1)}
+function calChip(i,full){const c=calColor(i.k);const dim=i.st.t==='退修'?'opacity:.55;text-decoration:line-through;':'';const border=i.st.t==='已核定'?'solid':'dashed';
+  return `<button type="button" class="cal-chip" data-act="cal-pick" data-id="${esc(i.key)}" style="border-left:4px ${border} ${c};background:${c}18;${dim}" title="${esc(nameOf(i.k)+'｜'+i.channel+'｜'+i.title+'｜'+i.st.t)}"><b style="color:${c}">${esc(nameOf(i.k).slice(-2))}</b> ${esc(calShortCh(i.channel))}${full?'<br>':'｜'}${esc(i.title)}</button>`}
+function renderCal(){const el=$('pane-cal');if(!el)return;const m=calMonth();const items=calItems(m);const clash=calClashes(items);const [y,mo]=m.split('-').map(Number);
+  const first=new Date(y,mo-1,1);const lead=(first.getDay()+6)%7;const days=new Date(y,mo,0).getDate();const cells=Math.ceil((lead+days)/7)*7;const byDay={};items.forEach(i=>{const d=Number(i.date.slice(8));(byDay[d]=byDay[d]||[]).push(i)});
+  const view=S.calView||(window.innerWidth<720?'list':'grid');const td=today();
+  let h=`<div class="card"><div class="etop"><div class="bar"><button class="btn sm ghost" data-act="cal-prev">‹ 上個月</button><h2 style="margin:0">${y} 年 ${mo} 月 發文月曆</h2><button class="btn sm ghost" data-act="cal-next">下個月 ›</button><button class="btn sm ghost" data-act="cal-now">回本月</button></div></div>
+  <div class="bar" style="margin-top:8px"><label class="bar" style="font-size:13px;font-weight:700">看誰 <select id="cal-who" style="width:auto"><option value="">全部小編</option>${KEYS.map(k=>`<option value="${k}"${S.calWho===k?' selected':''}>${esc(nameOf(k))}</option>`).join('')}</select></label><label class="bar" style="font-size:13px;font-weight:700">顯示 <select id="cal-view" style="width:auto"><option value="grid"${view==='grid'?' selected':''}>月曆</option><option value="list"${view==='list'?' selected':''}>清單</option></select></label>
+  <span class="bar" style="font-size:12px">${KEYS.map(k=>`<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${calColor(k)}"></i> ${esc(nameOf(k))}</span>`).join('')}<span>實線＝已核定　虛線＝待審核或待重審　刪除線＝退修</span></span></div>
+  <p class="note" style="margin-top:6px">共 ${items.length} 篇。月曆由各小編在「月度企劃」新增的企劃自動排入，預計發布日改了這裡就跟著動。</p>`;
+  if(clash.length)h+=`<div class="banner warn" style="margin-top:8px"><span><b>同一天同一個平台有 ${clash.length} 組重複：</b>${clash.map(a=>esc(Number(a[0].date.slice(5,7))+'/'+Number(a[0].date.slice(8))+' '+calShortCh(a[0].channel)+'（'+a.map(i=>nameOf(i.k)).join('、')+'）')).join('；')}</span></div>`;
+  if(view==='grid'){h+=`<div class="cal-grid" style="margin-top:10px">${['一','二','三','四','五','六','日'].map(w=>`<div class="cal-h">週${w}</div>`).join('')}${Array.from({length:cells},(_,i)=>{const d=i-lead+1;if(d<1||d>days)return '<div class="cal-c off"></div>';const ds=m+'-'+pad(d);return `<div class="cal-c${ds===td?' today':''}"><div class="cal-d">${d}</div>${(byDay[d]||[]).map(x=>calChip(x,false)).join('')}</div>`}).join('')}</div>`}
+  else{const ds=Object.keys(byDay).map(Number).sort((a,b)=>a-b);h+=`<div class="entries" style="margin-top:10px">${ds.map(d=>{const dt=new Date(y,mo-1,d);return `<div class="entry"><div class="etop"><strong>${mo}/${d}（週${'日一二三四五六'[dt.getDay()]}）</strong></div>${byDay[d].map(x=>calChip(x,true)).join('')}</div>`}).join('')||'<div class="empty">這個月還沒有企劃</div>'}</div>`}
+  h+='</div>';
+  const sel=S.calSel?items.find(i=>i.key===S.calSel):null;
+  if(sel)h+=`<div class="card"><div class="etop"><h2 style="margin:0">${esc(sel.title)}</h2><button class="btn sm ghost" data-act="cal-pick" data-id="">關閉</button></div><dl class="kv"><dt>小編</dt><dd>${esc(nameOf(sel.k))}</dd><dt>發布日</dt><dd>${esc(sel.date)}</dd><dt>平台</dt><dd>${esc(sel.channel)}｜${esc(sel.format||'')}</dd><dt>狀態</dt><dd><span class="pill ${sel.st.c}">${esc(sel.st.t)}</span></dd>${sel.audience?'<dt>目標受眾</dt><dd>'+esc(sel.audience)+'</dd>':''}${sel.goal?'<dt>企劃目的</dt><dd>'+esc(sel.goal)+'</dd>':''}${sel.expected?'<dt>預期成效</dt><dd>'+esc(sel.expected)+'</dd>':''}</dl></div>`;
+  el.innerHTML=h}
+
 /* ---------- 問宏編 ---------- */
 const PLAN_RE=/```plan\s*([\s\S]*?)```/;
 function splitAnswer(t){const m=String(t||'').match(PLAN_RE);let sugs=[];if(m){try{const v=JSON.parse(m[1]);if(Array.isArray(v))sugs=v.filter(x=>x&&typeof x==='object'&&x.title).slice(0,8)}catch(e){}}
@@ -627,7 +656,7 @@ function renderHome(){const el=$('pane-home');const owner=S.isOwner;const me=S.m
     const mun=mCfg().types.filter(t=>!KEYS.includes(t.assign[nm])).map(t=>t.name);if(mun.length)rows.push(todoRow('p-warn',`${esc(nm)} 尚未指定負責人：${esc(mun.join('、'))}`,'activity','去設定'));
     const unset=rDuties().filter(d=>!dutyWho(d,nm)).map(d=>d.name);if(unset.length)rows.push(todoRow('p-warn',`${esc(nm)} 值班尚未指定：${esc(unset.join('、'))}`,'activity','去設定'));
     const notSub=KEYS.filter(k=>S.roles[k]&&!S.months[k][nm]).map(k=>nameOf(k));if(notSub.length)rows.push(todoRow(t0>deadlineOf(nm)?'p-crit':'p-info',`${esc(nm)} 企劃尚未提交：${esc(notSub.join('、'))}（期限 ${esc(deadlineOf(nm))}）`,'overview','看總覽'));
-    if(!S.directions[nm])rows.push(todoRow('p-info',`${esc(nm)} 行銷方向還沒發布，跟宏編討論後會放上來`,'plan','查看'));
+    if(!S.directions[nm])rows.push(todoRow('p-info',`${esc(nm)} 行銷方向還沒發布`,'plan','查看'));
     if(KEYS.some(k=>!S.roles[k]))rows.push(todoRow('p-warn','還有小編沒有指定帳號，指定後小編才能填寫','setup','去指定'));
   }
   mCfg().types.forEach(t=>{const w=t.assign[cm];MT_TIMES.forEach(tt=>{const mt=meetTime(tt.id,cm);if(mt&&(!me||w!==me))rows.push(todoRow('p-info',`本月${esc(tt.name)}：${esc(fmtDT(mt.datetime))}${mt.place?' · '+esc(mt.place):''}（${esc(ROLES[w]?nameOf(w):'')} 負責）`,'activity','查看'))})});
@@ -1200,7 +1229,7 @@ function renderSetup(){const el=$('pane-setup');let h='';
   <div class="card"><h2>匯入舊版資料</h2><p class="note" style="margin-bottom:10px">選擇本機的「全部資料_合併.json」（在 01_現行工作台_Claude版\資料庫匯出 資料夾），一次匯入月度方向、活動、輪值、工作追蹤與設定。只需做一次；重複匯入會用舊版內容覆蓋同路徑資料。資料不會經過任何公開網頁，只在你的瀏覽器與 Apps Script 之間傳送。</p><div class="actions"><input type="file" id="pp-seedfile" accept=".json,application/json"><button class="btn ghost" data-act="import-seed">匯入舊版資料</button></div></div>`}
   h+=`<div class="card"><h2>小編怎麼新增月度企劃</h2><ol class="steps">
     <li>用自己的 Google 帳號登入工作台，系統會自動辨識你是哪一位。</li>
-    <li>進入「月度企劃」，先看上方「宏編行銷方向」，了解本月重點與自己的方向。</li>
+    <li>進入「月度企劃」，先看上方的「行銷方向」，了解本月重點與自己的方向。</li>
     <li>在「新增企劃」表單選企劃月份，填平台、預計發布日、內容形式、主題、目標受眾、審稿人、企劃目的、選題理由，按「新增企劃」。<b>一篇貼文一筆。</b></li>
     <li>整個月排好後，按「提交企劃」。每月 20 日前提交，以第一次提交時間計算。</li>
     <li>之後看每篇的狀態：待審核、已核定、退修。退修的企劃按「修改」改好存檔，會自動回到主管的待審核清單。</li>
@@ -1229,10 +1258,10 @@ function renderInner(){
   const me=$('me');me.textContent='';if(S.me){if(S.me.avatarUrl){const i=document.createElement('img');i.src=S.me.avatarUrl;i.alt='';me.appendChild(i)}const sp=document.createElement('span');sp.textContent=(S.me.name||'你')+' · '+(S.preview?'預覽：'+nameOf(S.preview):roleTag());me.appendChild(sp);if(S.realOwner&&!S.preview&&S.ready){const pb=document.createElement('button');pb.className='btn sm ghost';pb.dataset.act='start-preview';pb.textContent='預覽小編畫面';me.appendChild(pb)}if(S.preview){const eb=document.createElement('button');eb.className='btn sm';eb.dataset.act='end-preview';eb.textContent='回到主管畫面';me.appendChild(eb)}}else me.textContent=S.offline?'未連線':'連線中…';
   if(!S.isOwner&&S.tab==='overview')S.tab='home';{const ov=$('tab-overview');if(ov)ov.hidden=!S.isOwner;const st=$('tab-setup');if(st)st.textContent=S.isOwner?'設定與說明':'使用說明'}
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===S.tab)));
-  ['home','plan','task','log','activity','mailbox','duty','overview','setup'].forEach(t=>{$('pane-'+t).hidden=t!==S.tab});
+  ['home','plan','cal','task','log','activity','mailbox','duty','overview','setup'].forEach(t=>{$('pane-'+t).hidden=t!==S.tab});
   const ae=document.activeElement;const keep=ae&&ae.id&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.tagName==='SELECT')?{id:ae.id,v:ae.value,s:ae.selectionStart}:null;
-  if(!S.ready){['home','plan','task','log','activity','mailbox','duty','overview'].forEach(t=>$('pane-'+t).innerHTML='<div class="empty">'+(S.offline?'無法連線，請重新整理頁面。':'載入中…')+'</div>');renderSetup();return}
-  renderHome();renderPlan();renderTask();renderLog();renderActivity();if(S.tab==='mailbox')renderMailbox();renderDuty();renderOverview();renderSetup();
+  if(!S.ready){['home','plan','cal','task','log','activity','mailbox','duty','overview'].forEach(t=>$('pane-'+t).innerHTML='<div class="empty">'+(S.offline?'無法連線，請重新整理頁面。':'載入中…')+'</div>');renderSetup();return}
+  renderHome();renderPlan();renderTask();renderLog();renderActivity();if(S.tab==='mailbox')renderMailbox();if(S.tab==='cal')renderCal();renderDuty();renderOverview();renderSetup();
   // 重繪後保留使用者尚未儲存的輸入與游標位置
   dirty.forEach((v,id)=>{const el=$(id);if(el&&el.type==='checkbox')el.checked=v==='1';else if(el)el.value=v});
   if(keep){const el=$(keep.id);if(el&&el!==document.activeElement){el.focus({preventScroll:true});try{if(keep.s!=null)el.setSelectionRange(keep.s,keep.s)}catch(e){}}}
@@ -1357,6 +1386,7 @@ document.addEventListener('click',e=>{const tab=e.target.closest('.tab');if(tab)
   else if(a==='rot-date-open'){S.rotDateFor=b.dataset.id;render()}
   else if(a==='rot-date-close'){S.rotDateFor=null;render()}
   else if(a==='rot-date-save')rotDateSave(b.dataset.id);
+  else if(a==='cal-prev'){S.calMonth=ymAdd(calMonth(),-1);S.calSel=null;render()}else if(a==='cal-next'){S.calMonth=ymAdd(calMonth(),1);S.calSel=null;render()}else if(a==='cal-now'){S.calMonth=ymNow();S.calSel=null;render()}else if(a==='cal-pick'){S.calSel=b.dataset.id||null;render()}
   else if(a==='mb-new')mbNew();else if(a==='mb-open')mbOpen(b.dataset.id);else if(a==='mb-close')mbClose();else if(a==='mb-save')mbSave();else if(a==='mb-del')mbDelete();
   else if(a==='mb-add-h')mbEntry(false);else if(a==='mb-add-p')mbEntry(true);else if(a==='mb-del-entry')mbDelEntry(Number(b.dataset.i));else if(a==='mb-note-add')mbNoteAdd();
   else if(a==='mb-cfg-save')mbCfgSave();else if(a==='mb-exp-open'){S.mbExp=true;render()}else if(a==='mb-exp-close'){S.mbExp=false;clearDirty(/^mbx-/);render()}else if(a==='mb-exp-go')mbExport();
@@ -1384,7 +1414,7 @@ document.addEventListener('click',e=>{const tab=e.target.closest('.tab');if(tab)
   else if(a==='gen-copy'){const p=(S.plans[b.dataset.role]||[]).find(x=>x.id===id);if(p){const t='主題：'+p.title+'\n平台：'+p.channel+'｜形式：'+p.format+'｜預計發布：'+p.date+'\n目標受眾：'+(p.audience||'')+'\n企劃目的：'+(p.goal||'')+(p.idea?'\n核心構想：'+p.idea:'')+(p.reviewer?'\n審稿人：'+p.reviewer:'');try{navigator.clipboard.writeText(t).then(()=>toast('已複製企劃，請在產生器的「主題／素材」貼上'),()=>toast('無法自動複製，請手動複製企劃內容'))}catch(e){toast('無法自動複製，請手動複製企劃內容')}}}
   else if(a==='ppl-save'){const k=b.dataset.role;const em=(($('pp-e-'+k)||{}).value||'').trim();const nm=(($('pp-n-'+k)||{}).value||'').trim();const st=(($('pp-s-'+k)||{}).value)==='停用'?'停用':'啟用';guard(async()=>{await window.hchPeopleSave({key:k,email:em,name:nm,status:st});clearDirty(/^pp-/)},'已儲存')}
   else if(a==='import-seed'){const f=(pp-seedfile||{}).files&&pp-seedfile.files[0];if(!f){toast('請先選擇「全部資料_合併.json」');return}guard(async()=>{const raw=JSON.parse(await f.text());let items=[];if(Array.isArray(raw))items=raw;else Object.keys(raw).forEach(c=>Object.keys(raw[c]||{}).forEach(d=>{const p=c+'/'+d;if(p!=='config/roles')items.push({path:p,data:raw[c][d]})}));if(!items.length)throw new Error('檔案內沒有資料');const n=await window.hchImport(items);toast('已匯入 '+n+' 筆')})}});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='mbf-q'||t.id==='mbf-m'||t.id==='mbf-s'){S.mbF={...S.mbF,[t.id.slice(4)]:t.value};render();return}if(t.id==='mbs-m'){S.mbSM=t.value;render();return}if(t.id==='mb-type'||t.id==='mb-closed'||t.id==='mb-date'){mbSync();clearDirty(/^mb-(?!cfg-|ntext|nst)/);render();return}
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='mbf-q'||t.id==='mbf-m'||t.id==='mbf-s'){S.mbF={...S.mbF,[t.id.slice(4)]:t.value};render();return}if(t.id==='mbs-m'){S.mbSM=t.value;render();return}if(t.id==='cal-who'){S.calWho=t.value||'';render();return}if(t.id==='cal-view'){S.calView=t.value;render();return}if(t.id==='mb-type'||t.id==='mb-closed'||t.id==='mb-date'){mbSync();clearDirty(/^mb-(?!cfg-|ntext|nst)/);render();return}
   if(t.id==='sel-month'||t.id==='sel-month2'){if(/^\d{4}-\d{2}$/.test(t.value)){S.month=t.value;render.pending=false;render()}}else if(t.id==='sel-preview'&&KEYS.includes(t.value)){S.preview=t.value;S.editPlan=null;render()}else if(t.id==='ro-type'){render()}else if(t.id==='sel-ryear'||t.id==='sel-ryear2'||t.id==='sel-ryear3'){S.rotYear=Number(t.value)||null;render()}else if(t.id==='sel-vmonth'){if(/^\d{4}-\d{2}$/.test(t.value)){S.vmonth=t.value;render()}}else if(t.id==='vm-made'&&S.myRole){saveVideo({made:t.checked})}else if(t.id==='sel-role'){S.viewRole=t.value;render()}else if(t.id==='sel-me'&&S.myRoles.includes(t.value)){S.myRole=t.value;S.editPlan=null;S.ai.turns=[];clearDirty(/^(p|pg|v)-/);try{localStorage.setItem('hch-me',t.value)}catch(e){}render.pending=false;render()}else if(t.id==='sel-tf'){S.taskFilter=t.value;render()}});
 document.addEventListener('input',async e=>{const t=e.target;if(!t.classList.contains('role-search')||!S.user)return;const role=t.dataset.role;const box=$('pk-'+role);
   const hits=await S.user.search(t.value.trim());box.textContent='';
