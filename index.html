@@ -848,7 +848,7 @@ function renderLog(){const el=$('pane-log');const owner=S.isOwner;const me=S.myR
   const m=S.logMode;
   if(m==='mine'&&me){const d=S.logDate;const s=logStatus(me,d);const l=logOf(me,d);const es=sortE(logEntries(l));const lv=leaveOf(me,d);const com=l&&S.lcom[l.uid+'__'+l.id];
     const myT=allTracks().filter(t=>{const x=trk(t);return x.owner===me&&x.st==='追蹤中'});
-    h+=`<div class="card"><div class="etop"><h3 style="margin:0">${esc(nameOf(me))} 的日誌</h3><span class="pill ${s.cls}">${s.st}</span></div>${dateBar('lg-date',d,'lg-day')}</div>`;
+    h+=`<div class="card"><div class="etop"><h3 style="margin:0">${esc(nameOf(me))} 的日誌</h3><span class="pill ${s.cls}">${s.st}</span></div>${dateBar('lg-date',d,'lg-day')}<p class="note" style="margin-top:6px">${isWorkday(d)?'這天如果是國定假日或休假，按下方「這天免填」就不用寫。':'週六日不用填；如果這天有上班，直接寫就可以。'}可以選過去的日期補寫（系統 12/8 起使用，12/1–12/9 可補寫）。</p></div>`;
     h+=`<div class="card"><div class="etop"><h3 style="margin:0">⏳ 我負責的追蹤事項（${myT.length}）</h3><button class="btn sm ghost" data-act="lg-mode" data-v="tracks">看全部追蹤事項 →</button></div>${myT.length?myT.map(trackHTML).join(''):'<p class="note" style="margin-top:6px">目前沒有追蹤中的事項。日誌裡按「待追蹤」就會出現在這裡。</p>'}</div>`;
     h+=`<div class="card">`;
     if(lv&&!(l&&l.submitted))h+=`<div class="sub"><b>這天已登記請假</b>（${esc(byName(lv.by))} 於 ${esc(fmtTime(lv.at))} 登記），免填日誌。<button class="btn sm ghost" data-act="lv-cancel" data-role="${me}" data-d="${d}">取消請假</button></div>`;
@@ -860,7 +860,7 @@ function renderLog(){const el=$('pane-log');const owner=S.isOwner;const me=S.myR
     if(s.edit&&es.length)h+=`<div class="actions" style="margin-top:10px"><button class="btn" data-act="lg-submit">送出 ${esc(d.slice(5))} 日誌</button><span class="note">送出後就不能修改；主管退回才能再改。打錯字請在送出前修正。</span></div>`;
     if(!s.edit)h+=`<p class="note" style="margin-top:8px">已於 ${esc(fmtTime(l.submittedAt))} 送出${s.st==='已審核'?'，主管已審核':'，等待主管審核'}。</p>`;
     if(com&&com.comment&&s.st!=='退回修改')h+=`<div class="sub" style="margin-top:8px"><div class="meta">主管回饋（${esc(fmtTime(com.at))}）</div><div>${esc(com.comment)}</div></div>`;
-    if(!lv&&!(l&&l.submitted))h+=`<div class="bar" style="margin-top:10px"><button class="btn sm ghost" data-act="lv-set" data-role="${me}" data-d="${d}">這天我請假（免填）</button></div>`;
+    if(!lv&&!(l&&l.submitted))h+=`<div class="bar" style="margin-top:10px"><button class="btn sm ghost" data-act="lv-set" data-role="${me}" data-d="${d}">這天免填（請假／國定假日／休假）</button></div>`;
     h+=`</div>`;
     h+=`<div class="card"><h3>幫同仁登記請假</h3><p class="note">同仁請假當天免填日誌；主管沒上班或忘記時，有上班的人可以幫忙登記。</p><div class="bar" style="margin-top:6px"><select id="lv-role" style="width:auto">${KEYS.filter(k=>k!==me).map(k=>`<option value="${k}">${esc(nameOf(k))}</option>`).join('')}</select><input type="date" id="lv-date" value="${esc(dirty.get('lv-date')||today())}" style="width:auto"><button class="btn sm" data-act="lv-other">登記請假</button></div></div>`;
     const rec=[];for(let i=0;i<30&&rec.length<10;i++){const x=dAdd(today(),-i);if(isWorkday(x)||logOf(me,x))rec.push(x)}
